@@ -1,0 +1,2720 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EO Finance Pro — Gestão de Empréstimos</title>
+<meta name="description" content="Plataforma de gestão financeira de empréstimos: clientes, juros, parcelamentos, recebimentos e cobranças.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+/* ==========================================================================
+   EO FINANCE PRO — FOLHA DE ESTILO
+   Paleta: azul petróleo #142B35 · verde escuro #183F3A · verde sucesso #2D9871
+           dourado #C4A66A · fundo claro #F4F6F5 · cinza #7B858B · alerta #D95C5C
+   ========================================================================== */
+:root{
+  --azul:#142B35; --verde-esc:#183F3A; --verde:#2D9871; --dourado:#C4A66A;
+  --vermelho:#D95C5C; --cinza:#7B858B;
+  --bg:#F4F6F5; --surface:#FFFFFF; --surface2:#FAFBFA;
+  --texto:#1B2B33; --texto2:#7B858B; --borda:#E3E8E6;
+  --sidebar-bg:#142B35; --sidebar-texto:#C8D3D0; --sidebar-ativo:#2D9871;
+  --sombra:0 1px 3px rgba(20,43,53,.08),0 4px 16px rgba(20,43,53,.06);
+  --raio:12px; --azul-claro:#3E7CA6;
+}
+[data-theme="dark"]{
+  --bg:#0F1C22; --surface:#16262E; --surface2:#1B2E37;
+  --texto:#E8EEEC; --texto2:#93A4A9; --borda:#25383F;
+  --sidebar-bg:#0B151A; --sidebar-texto:#9FB2AE;
+  --sombra:0 1px 3px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:15px}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+  background:var(--bg);color:var(--texto);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:.95rem}
+a{color:var(--verde);text-decoration:none}
+.oculto{display:none !important}
+i[data-lucide]{width:18px;height:18px;stroke-width:2}
+
+/* ---------- Login ---------- */
+#telaLogin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:linear-gradient(135deg,var(--azul) 0%,var(--verde-esc) 60%,#1d5548 100%);position:relative}
+#btnEngrenagemLogin{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  color:#EDE6D6;width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:.2s}
+#btnEngrenagemLogin:hover{background:rgba(255,255,255,.16)}
+.caixa-login{background:var(--surface);width:100%;max-width:420px;border-radius:16px;padding:36px 32px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.logo-eo{text-align:center;margin-bottom:26px}
+.logo-marca{display:inline-flex;align-items:center;gap:10px}
+.logo-sigla{background:linear-gradient(135deg,var(--dourado),#E3C98D);color:#142B35;font-weight:800;border-radius:10px;
+  width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;letter-spacing:.5px}
+.logo-nome{font-size:1.3rem;font-weight:700;color:var(--texto)}
+.logo-nome small{display:block;font-size:.72rem;font-weight:500;color:var(--texto2);letter-spacing:.12em;text-transform:uppercase}
+.campo{margin-bottom:16px}
+.campo label{display:block;font-size:.8rem;font-weight:600;color:var(--texto2);margin-bottom:6px;letter-spacing:.02em}
+.campo .envolve-input{position:relative;display:flex;align-items:center}
+.campo input,.campo select,.campo textarea{width:100%;padding:10px 12px;border:1.5px solid var(--borda);border-radius:9px;
+  background:var(--surface);color:var(--texto);transition:border .2s, box-shadow .2s}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--verde);box-shadow:0 0 0 3px rgba(45,152,113,.15)}
+.campo textarea{min-height:74px;resize:vertical}
+.btn-olho{position:absolute;right:8px;background:none;border:none;color:var(--texto2);padding:4px;display:flex}
+.mensagem-campo{font-size:.78rem;color:var(--vermelho);margin-top:4px;min-height:0}
+.acoes-login{margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:9px;
+  padding:10px 18px;font-weight:600;font-size:.95rem;transition:.18s;text-decoration:none}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primario{background:var(--verde);color:#fff}
+.btn-primario:hover:not(:disabled){background:#258560}
+.btn-dourado{background:var(--dourado);color:#142B35}
+.btn-dourado:hover:not(:disabled){background:#B3945C}
+.btn-suave{background:var(--surface2);color:var(--texto);border:1.5px solid var(--borda)}
+.btn-suave:hover:not(:disabled){border-color:var(--verde);color:var(--verde)}
+.btn-perigo{background:var(--vermelho);color:#fff}
+.btn-perigo:hover:not(:disabled){background:#C14B4B}
+.btn-icone{background:transparent;border:none;color:var(--texto2);padding:6px;border-radius:8px;display:inline-flex;align-items:center}
+.btn-icone:hover{background:var(--surface2);color:var(--texto)}
+.btn-bloco{width:100%;padding:12px}
+.link-recuperar{display:inline-block;margin-top:14px;font-size:.85rem;color:var(--texto2);background:none;border:none}
+.link-recuperar:hover{color:var(--verde)}
+.rodape-login{text-align:center;margin-top:22px;font-size:.75rem;color:var(--texto2)}
+.estado-conexao{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--texto2);margin-top:12px;
+  background:var(--surface2);border:1px solid var(--borda);border-radius:9px;padding:8px 12px}
+.ponto{width:9px;height:9px;border-radius:50%;background:var(--cinza);flex-shrink:0}
+.ponto.ok{background:var(--verde)} .ponto.erro{background:var(--vermelho)} .ponto.testando{background:var(--dourado);animation:pulsa 1s infinite}
+@keyframes pulsa{50%{opacity:.4}}
+
+/* ---------- Toast ---------- */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:400;display:flex;flex-direction:column;gap:10px;max-width:360px}
+.toast{background:var(--surface);border-left:4px solid var(--cinza);border-radius:10px;box-shadow:var(--sombra);
+  padding:12px 16px;font-size:.9rem;display:flex;gap:10px;align-items:flex-start;animation:entra .25s ease}
+.toast.sucesso{border-color:var(--verde)} .toast.erro{border-color:var(--vermelho)} .toast.aviso{border-color:var(--dourado)} .toast.info{border-color:var(--azul-claro)}
+.toast i{margin-top:2px}
+.toast.sucesso i{color:var(--verde)} .toast.erro i{color:var(--vermelho)} .toast.aviso i{color:var(--dourado)} .toast.info i{color:var(--azul-claro)}
+@keyframes entra{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- Modal ---------- */
+.modal-fundo{position:fixed;inset:0;background:rgba(11,21,26,.55);backdrop-filter:blur(3px);z-index:300;
+  display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto;animation:aparece .18s ease}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border-radius:14px;width:100%;max-width:680px;box-shadow:0 24px 70px rgba(0,0,0,.4);animation:sobe .2s ease;margin-bottom:5vh}
+.modal.largo{max-width:900px} .modal.estreito{max-width:460px}
+@keyframes sobe{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.modal-cab{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--borda)}
+.modal-cab h3{font-size:1.05rem;display:flex;align-items:center;gap:10px}
+.modal-cab h3 i{color:var(--dourado)}
+.modal-corpo{padding:20px 22px;max-height:64vh;overflow-y:auto}
+.modal-rodape{padding:14px 22px;border-top:1px solid var(--borda);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.linha-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.linha-form.tres{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:640px){.linha-form,.linha-form.tres{grid-template-columns:1fr}}
+
+/* ---------- Shell ---------- */
+#app{display:flex;min-height:100vh}
+.sidebar{width:256px;background:var(--sidebar-bg);color:var(--sidebar-texto);display:flex;flex-direction:column;
+  position:fixed;top:0;bottom:0;left:0;z-index:200;transition:width .22s ease,transform .22s ease;overflow-y:auto}
+.sidebar::-webkit-scrollbar{width:0}
+.logo-lateral{display:flex;align-items:center;gap:10px;padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
+.logo-lateral .logo-sigla{width:38px;height:38px;font-size:1rem;flex-shrink:0}
+.logo-lateral .texto-logo{font-weight:700;color:#fff;font-size:1rem;line-height:1.1;white-space:nowrap}
+.logo-lateral .texto-logo small{display:block;font-size:.66rem;font-weight:500;color:var(--dourado);letter-spacing:.1em}
+.secao-menu{padding:14px 10px 4px;font-size:.66rem;text-transform:uppercase;letter-spacing:.14em;color:#6E8288;white-space:nowrap}
+.item-menu{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:2px 8px;border-radius:9px;color:var(--sidebar-texto);
+  font-size:.92rem;text-decoration:none;transition:.16s;white-space:nowrap}
+.item-menu:hover{background:rgba(255,255,255,.06);color:#fff}
+.item-menu.ativo{background:var(--sidebar-ativo);color:#fff;font-weight:600}
+.item-menu .contagem{margin-left:auto;background:var(--vermelho);color:#fff;font-size:.66rem;font-weight:700;border-radius:99px;padding:1px 7px}
+.rodape-lateral{margin-top:auto;padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);font-size:.72rem;color:#6E8288;white-space:nowrap}
+.principal{flex:1;margin-left:256px;min-width:0;display:flex;flex-direction:column;transition:margin .22s ease}
+.topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--borda);display:flex;align-items:center;
+  gap:12px;padding:0 20px;position:sticky;top:0;z-index:150}
+.topbar h2{font-size:1.08rem;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acoes-topo{display:flex;align-items:center;gap:6px}
+.avatar-usuario{display:flex;align-items:center;gap:10px;padding:4px 8px;border-radius:9px}
+.avatar-usuario:hover{background:var(--surface2)}
+.avatar-circulo{width:34px;height:34px;border-radius:50%;background:var(--verde-esc);color:#fff;display:flex;align-items:center;
+  justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0}
+.avatar-info{line-height:1.15}
+.avatar-info .nome{font-size:.85rem;font-weight:600}
+.avatar-info .perfil{font-size:.7rem;color:var(--texto2)}
+#conteudo{padding:22px;flex:1;min-width:0}
+@keyframes entraV{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vista{animation:entraV .22s ease}
+
+/* Sidebar retraída / móvel */
+#app.retraida .sidebar{width:70px}
+#app.retraida .principal{margin-left:70px}
+#app.retraida .texto-logo,#app.retraida .secao-menu,#app.retraida .rotulo-item,#app.retraida .contagem,#app.retraida .rodape-lateral span{display:none}
+#app.retraida .item-menu{justify-content:center;padding:10px}
+.fundo-movel{position:fixed;inset:0;background:rgba(11,21,26,.5);z-index:190}
+
+/* ---------- Cards / painéis ---------- */
+.grade-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:14px;margin-bottom:20px}
+.card{background:var(--surface);border-radius:var(--raio);box-shadow:var(--sombra);padding:16px;border:1px solid var(--borda)}
+.card .rotulo{font-size:.72rem;font-weight:600;color:var(--texto2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.card .rotulo i{width:15px;height:15px}
+.card .valor{font-size:1.35rem;font-weight:700;letter-spacing:-.02em}
+.card .valor.negativo{color:var(--vermelho)} .card .valor.positivo{color:var(--verde)} .card .valor.dourado{color:var(--dourado)}
+.card.borda-verde{border-top:3px solid var(--verde)} .card.borda-vermelha{border-top:3px solid var(--vermelho)}
+.card.borda-dourada{border-top:3px solid var(--dourado)} .card.borda-azul{border-top:3px solid var(--azul-claro)}
+.grade-graficos{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.painel{background:var(--surface);border-radius:var(--raio);box-shadow:var(--sombra);border:1px solid var(--borda);padding:16px 18px;min-width:0}
+.painel h4{font-size:.92rem;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--texto)}
+.painel h4 i{color:var(--dourado)}
+.caixa-grafico{position:relative;height:260px}
+.caixa-grafico.alta{height:300px}
+.caixa-grafico canvas{max-width:100%}
+
+/* ---------- Barra de ferramentas / filtros ---------- */
+.barra-ferramentas{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px;
+  background:var(--surface);border:1px solid var(--borda);border-radius:var(--raio);padding:14px 16px;box-shadow:var(--sombra)}
+.barra-ferramentas .campo{margin-bottom:0;min-width:140px;flex:1;max-width:230px}
+.barra-ferramentas .sem-crescer{flex:0 0 auto;max-width:none}
+.espaco-flex{flex:1}
+.titulo-secao{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 14px;flex-wrap:wrap}
+.titulo-secao h3{font-size:1.05rem;display:flex;align-items:center;gap:9px}
+.titulo-secao h3 i{color:var(--dourado)}
+
+/* ---------- Tabelas ---------- */
+.tabela-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--borda);border-radius:var(--raio);box-shadow:var(--sombra)}
+table.tabela{width:100%;border-collapse:collapse;min-width:640px}
+.tabela th{background:var(--surface2);color:var(--texto2);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;
+  text-align:left;padding:11px 14px;border-bottom:1px solid var(--borda);white-space:nowrap}
+.tabela td{padding:11px 14px;border-bottom:1px solid var(--borda);font-size:.9rem;vertical-align:middle}
+.tabela tbody tr:last-child td{border-bottom:none}
+.tabela tbody tr:hover{background:var(--surface2)}
+.tabela td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tabela th.num{text-align:right}
+.tabela .acoes-cel{white-space:nowrap;text-align:right}
+.vazia-tabela{padding:34px;text-align:center;color:var(--texto2);font-size:.9rem}
+.contagem-tabela{font-size:.78rem;color:var(--texto2);margin:10px 2px 0}
+
+/* ---------- Badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;border-radius:99px;padding:3px 10px;letter-spacing:.02em;white-space:nowrap}
+.b-verde{background:rgba(45,152,113,.14);color:#1F7A55}
+.b-vermelho{background:rgba(217,92,92,.14);color:#B23E3E}
+.b-amarelo{background:rgba(196,166,106,.18);color:#8F7434}
+.b-azul{background:rgba(62,124,166,.14);color:#2E6288}
+.b-cinza{background:rgba(123,133,139,.14);color:var(--cinza)}
+.b-dourado{background:rgba(196,166,106,.24);color:#7A6330}
+[data-theme="dark"] .b-verde{color:#5BD3A2}
+[data-theme="dark"] .b-vermelho{color:#F19999}
+[data-theme="dark"] .b-amarelo,[data-theme="dark"] .b-dourado{color:#E0C183}
+[data-theme="dark"] .b-azul{color:#7FB2D8}
+
+/* ---------- Esqueleto / loader ---------- */
+.esqueleto{background:linear-gradient(90deg,var(--borda) 25%,var(--surface2) 50%,var(--borda) 75%);
+  background-size:200% 100%;animation:brilha 1.2s infinite;border-radius:8px;height:14px;margin:9px 0}
+@keyframes brilha{0%{background-position:200% 0}100%{background-position:-200% 0}}
+#overlayCarregando{position:fixed;inset:0;background:rgba(11,21,26,.35);z-index:500;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;color:#fff;backdrop-filter:blur(2px)}
+.spin{width:42px;height:42px;border:4px solid rgba(255,255,255,.25);border-top-color:var(--dourado);border-radius:50%;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.botao-espere{opacity:.7;pointer-events:none;position:relative}
+.botao-espere::after{content:'';width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;
+  animation:gira .7s linear infinite;display:inline-block;margin-left:8px}
+
+/* ---------- Detalhes / listas ---------- */
+.grade-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px}
+.grade-info .item small{display:block;color:var(--texto2);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.grade-info .item span{font-size:.95rem;font-weight:600}
+.subtitulo-bloco{font-size:.8rem;font-weight:700;color:var(--texto2);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.subtitulo-bloco i{color:var(--dourado)}
+.linha-notificacao{display:flex;gap:12px;padding:13px 4px;border-bottom:1px solid var(--borda);align-items:flex-start}
+.linha-notificacao.nova{background:rgba(45,152,113,.06);border-radius:8px}
+.linha-notificacao i{margin-top:3px;color:var(--dourado);flex-shrink:0}
+.linha-notificacao .quando{font-size:.72rem;color:var(--texto2)}
+.barra-progresso{height:8px;background:var(--borda);border-radius:99px;overflow:hidden}
+.barra-progresso>div{height:100%;background:var(--verde);border-radius:99px;transition:width .4s}
+.indicador-parcela{width:10px;height:10px;border-radius:50%;display:inline-block}
+.ind-pago{background:var(--verde)} .ind-avencer{background:var(--dourado)} .ind-vencido{background:var(--vermelho)} .ind-parcial{background:var(--azul-claro)}
+
+/* ---------- Engrenagem / conexão ---------- */
+.passos-config{font-size:.84rem;color:var(--texto2);background:var(--surface2);border:1px dashed var(--borda);border-radius:9px;padding:10px 14px;margin-bottom:14px;line-height:1.6}
+
+/* ---------- Utilitários ---------- */
+.texto-cinza{color:var(--texto2)} .texto-verde{color:var(--verde)} .texto-vermelho{color:var(--vermelho)} .texto-dourado{color:var(--dourado)}
+.mono{font-variant-numeric:tabular-nums}
+.escondido-mobile{display:initial}
+.flex-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grupo-botoes{display:flex;gap:8px;flex-wrap:wrap}
+.mt-0{margin-top:0}.mt-1{margin-top:8px}.mt-2{margin-top:16px}.mb-1{margin-bottom:8px}.mb-2{margin-bottom:16px}
+details.dados-audit{font-size:.8rem;color:var(--texto2)}
+details.dados-audit pre{white-space:pre-wrap;word-break:break-word;background:var(--surface2);border:1px solid var(--borda);
+  border-radius:8px;padding:8px;font-size:.74rem;margin-top:6px;max-width:340px}
+
+/* ---------- Responsivo ---------- */
+@media(max-width:1024px){
+  .sidebar{transform:translateX(-100%)}
+  #app.menu-aberto .sidebar{transform:none}
+  .principal{margin-left:0}
+  #app.retraida .principal{margin-left:0}
+}
+@media(max-width:640px){
+  html{font-size:14px}
+  #conteudo{padding:14px}
+  .grade-cards{grid-template-columns:repeat(2,1fr)}
+  .grade-graficos{grid-template-columns:1fr}
+  .caixa-grafico{height:230px}
+  .avatar-info{display:none}
+  .modal-corpo{max-height:56vh}
+  .escondido-mobile{display:none}
+  #toasts{left:14px;right:14px;max-width:none}
+}
+@media print{
+  .sidebar,.topbar,.barra-ferramentas,.acoes-cel,#toasts{display:none !important}
+  .principal{margin-left:0}
+  body{background:#fff}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ==================== TELA DE LOGIN ==================== -->
+<div id="telaLogin">
+  <button id="btnEngrenagemLogin" type="button" title="Configuração de conexão (URL do Apps Script)">
+    <i data-lucide="settings"></i>
+  </button>
+  <div class="caixa-login">
+    <div class="logo-eo">
+      <div class="logo-marca">
+        <span class="logo-sigla">EO</span>
+        <div class="logo-nome">EO Finance Pro<small>Gestão de empréstimos</small></div>
+      </div>
+    </div>
+    <form id="formLogin" autocomplete="off" novalidate>
+      <div class="campo">
+        <label for="loginUsuario">Usuário ou e-mail</label>
+        <div class="envolve-input"><input id="loginUsuario" type="text" placeholder="seu.login" required></div>
+      </div>
+      <div class="campo">
+        <label for="loginSenha">Senha</label>
+        <div class="envolve-input">
+          <input id="loginSenha" type="password" placeholder="••••••••" required>
+          <button type="button" class="btn-olho" id="btnOlho" title="Mostrar/ocultar senha"><i data-lucide="eye"></i></button>
+        </div>
+        <div class="mensagem-campo" id="erroLogin"></div>
+      </div>
+      <div class="acoes-login">
+        <button type="submit" class="btn btn-primario btn-bloco" id="btnEntrar"><i data-lucide="log-in"></i> Entrar</button>
+      </div>
+      <div class="estado-conexao" id="estadoConexao">
+        <span class="ponto" id="pontoConexao"></span>
+        <span id="textoConexao">Conexão não configurada — clique na engrenagem.</span>
+      </div>
+      <button type="button" class="link-recuperar" id="btnRecuperar">Esqueci minha senha</button>
+    </form>
+    <div class="rodape-login">EO Finance Pro · v1.0.0 · Backend: Google Apps Script + Sheets</div>
+  </div>
+</div>
+
+<!-- ==================== APLICAÇÃO ==================== -->
+<div id="app" class="oculto">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo-lateral">
+      <span class="logo-sigla">EO</span>
+      <div class="texto-logo">EO Finance Pro<small>Fintech de crédito</small></div>
+    </div>
+    <nav id="menuLateral"><!-- construído via JS conforme o perfil --></nav>
+    <div class="rodape-lateral"><i data-lucide="shield-check" style="width:14px;height:14px"></i> <span>v1.0.0 · dados protegidos no Google Sheets</span></div>
+  </aside>
+
+  <div class="principal">
+    <header class="topbar">
+      <button class="btn-icone" id="btnMenu" title="Retrair/expandir menu"><i data-lucide="menu"></i></button>
+      <h2 id="tituloVista">Dashboard</h2>
+      <div class="acoes-topo">
+        <button class="btn-icone" id="btnTema" title="Modo claro/escuro"><i data-lucide="moon"></i></button>
+        <button class="btn-icone" id="btnNotificacoes" title="Notificações">
+          <i data-lucide="bell"></i><span id="badgeNotif" class="contagem oculto" style="margin-left:-10px;margin-top:-12px">0</span>
+        </button>
+        <button class="avatar-usuario" id="btnConta" title="Conta">
+          <div class="avatar-circulo" id="avatarIniciais">?</div>
+          <div class="avatar-info"><div class="nome" id="nomeUsuarioTopo">—</div><div class="perfil" id="perfilUsuarioTopo">—</div></div>
+          <i data-lucide="chevron-down"></i>
+        </button>
+      </div>
+    </header>
+    <main id="conteudo"></main>
+  </div>
+</div>
+
+<!-- Contêineres globais -->
+<div id="modalRoot"></div>
+<div id="toasts"></div>
+<div id="overlayCarregando" class="oculto"><div class="spin"></div><div id="textoCarregando">Carregando…</div></div>
+
+
+<script>
+/* ==========================================================================
+   EO FINANCE PRO — NÚCLEO DO FRONTEND
+   Comunicação exclusiva via API Apps Script (POST JSON). A planilha nunca é
+   acessada diretamente pelo navegador.
+   ========================================================================== */
+'use strict';
+
+const CHAVE_URL = 'eofi_api_url', CHAVE_TOKEN = 'eofi_token', CHAVE_TEMA = 'eofi_tema';
+const STATE = { token: null, usuario: null, url: '', urlOk: false, vistasCarregadas: {} };
+
+class ErroFront extends Error {
+  constructor(msg, codigo){ super(msg); this.codigo = codigo || 'ERR_FRONT'; }
+}
+
+/* ---------- Utilitários ---------- */
+function esc(s){ return String(s === undefined || s === null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function fmtBRL(v){ return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0); }
+function fmtNum(v,dec){ return new Intl.NumberFormat('pt-BR',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0}).format(Number(v)||0); }
+function fmtPct(v){ return fmtNum(v,2).replace(/,00$/,'') + '%'; }
+function fmtData(iso){
+  if(!iso) return '—';
+  const d = String(iso);
+  if(d.length >= 10) return d.substring(8,10)+'/'+d.substring(5,7)+'/'+d.substring(0,4);
+  return esc(d);
+}
+function fmtDataHora(iso){
+  if(!iso) return '—';
+  const d = String(iso);
+  return d.length >= 16 ? fmtData(d)+' '+d.substring(11,16) : fmtData(d);
+}
+function fmtForma(f){ return {pix:'PIX',dinheiro:'Dinheiro',transferencia:'Transferência',outro:'Outro'}[f] || f; }
+function hojeInput(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function parseValor(v){
+  if(typeof v === 'number') return v;
+  const n = parseFloat(String(v||'').replace(/[^\d,-]/g,'').replace(/\./g,'').replace(',','.'));
+  return isNaN(n) ? 0 : n;
+}
+function validarCPF(cpf){
+  const c = String(cpf||'').replace(/\D/g,'');
+  if(c.length !== 11 || /^(\d)\1{10}$/.test(c)) return false;
+  let soma = 0; for(let i=0;i<9;i++) soma += parseInt(c[i],10)*(10-i);
+  let d1 = (soma*10)%11; if(d1===10) d1=0;
+  if(d1 !== parseInt(c[9],10)) return false;
+  soma = 0; for(let i=0;i<10;i++) soma += parseInt(c[i],10)*(11-i);
+  let d2 = (soma*10)%11; if(d2===10) d2=0;
+  return d2 === parseInt(c[10],10);
+}
+
+/* ---------- Ícones Lucide ---------- */
+function atualizarIcones(){ if(window.lucide && lucide.createIcons) try{ lucide.createIcons(); }catch(e){} }
+
+/* ---------- Toast ---------- */
+function toast(mensagem, tipo){
+  tipo = tipo || 'info';
+  const icone = {sucesso:'check-circle', erro:'alert-circle', aviso:'alert-triangle', info:'info'}[tipo] || 'info';
+  const el = document.createElement('div');
+  el.className = 'toast ' + tipo;
+  el.innerHTML = '<i data-lucide="'+icone+'"></i><div>'+esc(mensagem)+'</div>';
+  document.getElementById('toasts').appendChild(el);
+  atualizarIcones();
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(), 320); }, 5200);
+}
+
+/* ---------- Overlay de carregamento ---------- */
+function carregando(ativo, texto){
+  const ov = document.getElementById('overlayCarregando');
+  document.getElementById('textoCarregando').textContent = texto || 'Carregando…';
+  ov.classList.toggle('oculto', !ativo);
+}
+
+/* ---------- Modais ---------- */
+function fecharModal(){
+  document.getElementById('modalRoot').innerHTML = '';
+}
+function abrirModal(titulo, corpoHtml, opcoes){
+  opcoes = opcoes || {};
+  const root = document.getElementById('modalRoot');
+  root.innerHTML =
+    '<div class="modal-fundo"><div class="modal '+(opcoes.largura||'')+'" role="dialog" aria-modal="true">'+
+      '<div class="modal-cab"><h3>'+(opcoes.icone?'<i data-lucide="'+opcoes.icone+'"></i>':'')+' '+titulo+'</h3>'+
+      '<button type="button" class="btn-icone" id="btnFecharModal" title="Fechar"><i data-lucide="x"></i></button></div>'+
+      '<div class="modal-corpo">'+corpoHtml+'</div>'+
+      (opcoes.rodape ? '<div class="modal-rodape">'+opcoes.rodape+'</div>' : '')+
+    '</div></div>';
+  document.getElementById('btnFecharModal').addEventListener('click', fecharModal);
+  atualizarIcones();
+  aplicarMascaras(root);
+  return root.querySelector('.modal');
+}
+function confirmar(mensagem, opcoes){
+  opcoes = opcoes || {};
+  return new Promise((resolve)=>{
+    abrirModal(opcoes.titulo || 'Confirmar ação',
+      '<p style="font-size:.95rem">'+esc(mensagem)+'</p>'+
+      (opcoes.justificativa ? '<div class="campo mt-1"><label>Justificativa (obrigatória)</label><textarea id="confJust"></textarea></div>' : ''),
+      { largura:'estreito', icone: opcoes.perigo ? 'alert-triangle' : 'help-circle',
+        rodape:'<button type="button" class="btn btn-suave" id="confNao">Cancelar</button>'+
+               '<button type="button" class="btn '+(opcoes.perigo?'btn-perigo':'btn-primario')+'" id="confSim">'+(opcoes.rotuloOk||'Confirmar')+'</button>' });
+    document.getElementById('confNao').onclick = ()=>{ fecharModal(); resolve(null); };
+    document.getElementById('confSim').onclick = ()=>{
+      const just = opcoes.justificativa ? document.getElementById('confJust').value.trim() : '';
+      if(opcoes.justificativa && !just){ toast('Informe a justificativa.', 'aviso'); return; }
+      fecharModal(); resolve(just || true);
+    };
+  });
+}
+
+/* ---------- Máscaras de entrada ---------- */
+function aplicarMascaras(raiz){
+  const r = raiz || document;
+  r.querySelectorAll('.m-cpf').forEach(inp=>{
+    if(inp.dataset.maskOk) return; inp.dataset.maskOk = '1';
+    inp.addEventListener('input', ()=>{
+      let v = inp.value.replace(/\D/g,'').slice(0,11);
+      v = v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+      inp.value = v;
+    });
+  });
+  r.querySelectorAll('.m-cep').forEach(inp=>{
+    if(inp.dataset.maskOk) return; inp.dataset.maskOk = '1';
+    inp.addEventListener('input', ()=>{ inp.value = inp.value.replace(/\D/g,'').slice(0,8).replace(/(\d{5})(\d)/,'$1-$2'); });
+  });
+  r.querySelectorAll('.m-fone').forEach(inp=>{
+    if(inp.dataset.maskOk) return; inp.dataset.maskOk = '1';
+    inp.addEventListener('input', ()=>{
+      let v = inp.value.replace(/\D/g,'').slice(0,11);
+      if(v.length > 6) v = '('+v.slice(0,2)+') '+v.slice(2, v.length>10?7:6)+'-'+v.slice(v.length>10?7:6);
+      else if(v.length > 2) v = '('+v.slice(0,2)+') '+v.slice(2);
+      inp.value = v;
+    });
+  });
+  r.querySelectorAll('.m-moeda').forEach(inp=>{
+    if(inp.dataset.maskOk) return; inp.dataset.maskOk = '1';
+    inp.addEventListener('input', ()=>{
+      const n = parseValor(inp.value);
+      inp.value = n ? fmtBRL(n) : '';
+    });
+  });
+  r.querySelectorAll('.m-percent').forEach(inp=>{
+    if(inp.dataset.maskOk) return; inp.dataset.maskOk = '1';
+    inp.addEventListener('input', ()=>{
+      let v = inp.value.replace(/[^\d.,]/g,'');
+      const p = parseFloat(v.replace(',','.'));
+      inp.value = isNaN(p) ? '' : v;
+    });
+  });
+}
+/* Consulta de CEP (ViaCEP — serviço público) */
+function ligarBuscaCep(inputCep, pegaCampo){
+  inputCep.addEventListener('blur', async ()=>{
+    const cep = inputCep.value.replace(/\D/g,'');
+    if(cep.length !== 8) return;
+    try{
+      const resp = await fetch('https://viacep.com.br/ws/'+cep+'/json/');
+      const d = await resp.json();
+      if(d.erro){ toast('CEP não encontrado.', 'aviso'); return; }
+      ['endereco|logradouro','bairro','cidade|localidade','estado|uf'].forEach(par=>{
+        const [campo, viaCep] = par.split('|');
+        const el = pegaCampo(campo);
+        if(el && viaCep) el.value = d[viaCep] || '';
+        else if(el) el.value = d[campo] || '';
+      });
+    }catch(e){ toast('Falha ao consultar CEP (serviço externo).', 'aviso'); }
+  });
+}
+
+/* ---------- API ---------- */
+function obterApiUrl(){ return STATE.url || localStorage.getItem(CHAVE_URL) || ''; }
+async function api(acao, dados){
+  const url = obterApiUrl();
+  if(!url) throw new ErroFront('Configure a URL do Google Apps Script na engrenagem (canto superior direito).', 'ERR_SEM_URL');
+  const corpo = Object.assign({}, dados || {}, { acao: acao });
+  if(STATE.token) corpo.token = STATE.token;
+  let resp;
+  try{
+    resp = await fetch(url, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(corpo)
+    });
+  }catch(e){
+    STATE.urlOk = false; atualizarIndicadorConexao();
+    throw new ErroFront('Falha de conexão com o backend. Verifique a URL, sua internet e a publicação do Web App (acesso: "Qualquer pessoa").', 'ERR_REDE');
+  }
+  let json;
+  try{ json = await resp.json(); }
+  catch(e){ throw new ErroFront('Resposta inválida do backend (não é JSON). Re publique o Web App com "Executar como: Eu".', 'ERR_RESPOSTA'); }
+  if(json.ok === false){
+    if(json.codigo === 'ERR_SESSAO'){ sairLocal(); toast(json.erro, 'aviso'); }
+    throw new ErroFront(json.erro || 'Erro desconhecido do backend.', json.codigo);
+  }
+  return json.data;
+}
+async function testarConexao(silencioso){
+  const ponto = document.getElementById('pontoConexao');
+  const texto = document.getElementById('textoConexao');
+  const url = obterApiUrl();
+  if(!url){
+    STATE.urlOk = false;
+    if(ponto){ ponto.className='ponto'; texto.textContent='Conexão não configurada — clique na engrenagem.'; }
+    return false;
+  }
+  if(ponto) ponto.className = 'ponto testando';
+  if(texto && !silencioso) texto.textContent = 'Testando conexão…';
+  try{
+    const data = await api('ping');
+    STATE.urlOk = true;
+    if(texto) texto.textContent = 'Conectado: ' + (data.planilha || 'planilha OK') + ' · backend v' + data.versao +
+      (data.inicializado ? '' : ' — ATENÇÃO: execute inicializarSistema()');
+    if(ponto) ponto.className = 'ponto ok';
+    return true;
+  }catch(e){
+    STATE.urlOk = false;
+    if(texto) texto.textContent = 'Falha na conexão: ' + e.message;
+    if(ponto) ponto.className = 'ponto erro';
+    if(!silencioso) toast('Não foi possível conectar: ' + e.message, 'erro');
+    return false;
+  }
+}
+function atualizarIndicadorConexao(){ if(document.getElementById('pontoConexao')) testarConexao(true); }
+
+/* ---------- Tema ---------- */
+function aplicarTemaSalvo(){
+  const t = localStorage.getItem(CHAVE_TEMA) || 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  const btn = document.getElementById('btnTema');
+  if(btn) btn.innerHTML = '<i data-lucide="'+(t==='dark'?'sun':'moon')+'"></i>';
+  atualizarIcones();
+}
+function alternarTema(){
+  const atual = document.documentElement.getAttribute('data-theme');
+  const novo = atual === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', novo);
+  localStorage.setItem(CHAVE_TEMA, novo);
+  aplicarTemaSalvo();
+  if(STATE.vistaAtual) renderView(STATE.vistaAtual, true);
+}
+
+/* ---------- Status (badges) ---------- */
+const MAPA_STATUS_CLIENTE = { ativo:['b-verde','Ativo'], bloqueado:['b-vermelho','Bloqueado'], inativo:['b-cinza','Inativo'] };
+const MAPA_STATUS_USUARIO = { ativo:['b-verde','Ativo'], bloqueado:['b-vermelho','Bloqueado'] };
+const MAPA_STATUS_EMPRESTIMO = {
+  solicitado:['b-cinza','Solicitado'], em_analise:['b-amarelo','Em análise'], aguardando_documentos:['b-amarelo','Aguardando documentos'],
+  aprovado:['b-azul','Aprovado'], recusado:['b-vermelho','Recusado'], aguardando_contrato:['b-amarelo','Aguardando contrato'],
+  formalizado:['b-azul','Formalizado'], liberado:['b-verde','Liberado'], em_andamento:['b-azul','Em andamento'],
+  quitado:['b-verde','Quitado'], cancelado:['b-vermelho','Cancelado'], renegociado:['b-dourado','Renegociado']
+};
+const MAPA_STATUS_PARCELA = {
+  a_vencer:['b-amarelo','A vencer'], pendente:['b-amarelo','Pendente'], vencida:['b-vermelho','Vencida'],
+  parcial:['b-azul','Parcialmente paga'], paga:['b-verde','Paga'], renegociada:['b-dourado','Renegociada'], cancelada:['b-cinza','Cancelada']
+};
+const MAPA_STATUS_SOLICITACAO = {
+  solicitado:['b-cinza','Solicitado'], em_analise:['b-amarelo','Em análise'], aguardando_documentos:['b-amarelo','Aguardando documentos'],
+  aprovado:['b-verde','Aprovado'], recusado:['b-vermelho','Recusado'], cancelado:['b-cinza','Cancelado']
+};
+const MAPA_STATUS_ENVIO = { enviado:['b-verde','Enviado'], link_gerado:['b-amarelo','Link gerado'], erro:['b-vermelho','Erro'] };
+const MAPA_STATUS_RENEG = { proposta:['b-amarelo','Proposta'], aprovada:['b-verde','Aprovada'], recusada:['b-vermelho','Recusada'] };
+function badge(status, mapa){
+  const def = (mapa && mapa[status]) || ['b-cinza', status];
+  return '<span class="badge '+def[0]+'">'+esc(def[1] || status)+'</span>';
+}
+const INDICADOR_PARCELA = { paga:'ind-pago', a_vencer:'ind-avencer', pendente:'ind-avencer', vencida:'ind-vencido', parcial:'ind-parcial' };
+
+/* ---------- Tabelas ---------- */
+function tabelaHTML(colunas, linhas, opcoes){
+  opcoes = opcoes || {};
+  if(!linhas || !linhas.length){
+    return '<div class="tabela-wrap"><div class="vazia-tabela">'+(opcoes.vazia || 'Nenhum registro encontrado.')+'</div></div>';
+  }
+  let thead = colunas.map(c=>'<th class="'+(c.num?'num':'')+'">'+esc(c.t)+'</th>').join('');
+  if(opcoes.acoes) thead += '<th class="acoes-cel">Ações</th>';
+  const tbody = linhas.map(l=>{
+    let tds = colunas.map(c=>{
+      let v = c.f ? c.f(l) : esc(l[c.k]);
+      if(c.m === 'moeda') v = '<span class="mono">'+fmtBRL(l[c.k])+'</span>';
+      if(c.m === 'data') v = fmtData(l[c.k]);
+      if(c.m === 'datahora') v = fmtDataHora(l[c.k]);
+      return '<td class="'+(c.num?'num':'')+'">'+(v === undefined || v === '' ? '—' : v)+'</td>';
+    }).join('');
+    if(opcoes.acoes) tds += '<td class="acoes-cel">'+opcoes.acoes(l)+'</td>';
+    return '<tr>'+tds+'</tr>';
+  }).join('');
+  return '<div class="tabela-wrap"><table class="tabela"><thead><tr>'+thead+'</tr></thead><tbody>'+tbody+'</tbody></table></div>'+
+    (opcoes.contagem ? '<div class="contagem-tabela">'+linhas.length+' registro(s)</div>' : '');
+}
+function botaoAcao(icone, titulo, classe, onclick){
+  return '<button type="button" class="btn-icone '+(classe||'')+'" title="'+esc(titulo)+'" onclick="'+onclick+'"><i data-lucide="'+icone+'"></i></button>';
+}
+
+/* ---------- Exportações ---------- */
+function celulaValor(col, l){
+  let v = col.f ? col.f(l) : l[col.k];
+  if(col.m === 'moeda') return Number(v)||0;
+  if(col.m === 'data') return fmtData(v);
+  if(col.m === 'datahora') return fmtDataHora(v);
+  return v === undefined || v === null ? '' : String(v).replace(/<[^>]*>/g,'');
+}
+function exportarCSV(nome, colunas, linhas){
+  const cab = colunas.map(c=>'"'+c.t+'"').join(';');
+  const lin = linhas.map(l=>colunas.map(c=>{
+    const v = celulaValor(c, l);
+    return '"'+String(v).replace(/"/g,'""')+'"';
+  }).join(';')).join('\r\n');
+  baixarArquivo(nome + '.csv', '\ufeff' + cab + '\r\n' + lin, 'text/csv;charset=utf-8');
+  toast('CSV exportado.', 'sucesso');
+}
+function exportarXLSX(nome, colunas, linhas){
+  if(!window.XLSX){ exportarCSV(nome, colunas, linhas); return; }
+  const aoa = [colunas.map(c=>c.t)].concat(linhas.map(l=>colunas.map(c=>celulaValor(c, l))));
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Relatório');
+  XLSX.writeFile(wb, nome + '.xlsx');
+  toast('Excel exportado.', 'sucesso');
+}
+function exportarPDF(titulo, colunas, linhas, resumo){
+  const corpo = linhas.map(l=>'<tr>'+colunas.map(c=>{
+    const v = celulaValor(c, l);
+    const alinha = c.m === 'moeda' ? 'text-align:right' : '';
+    return '<td style="'+alinha+'">'+esc(v)+'</td>';
+  }).join('')+'</tr>').join('');
+  const resumoHtml = resumo ? Object.keys(resumo).map(k=>'<span><b>'+esc(k)+':</b> '+esc(resumo[k])+'</span>').join(' &nbsp;·&nbsp; ') : '';
+  const w = window.open('', '_blank');
+  if(!w){ toast('Permita pop-ups para exportar PDF.', 'aviso'); return; }
+  w.document.write('<html><head><meta charset="utf-8"><title>'+esc(titulo)+'</title><style>'+
+    'body{font-family:Arial,sans-serif;margin:28px;color:#142B35}h1{font-size:18px}p{font-size:11px;color:#7B858B}'+
+    'table{border-collapse:collapse;width:100%;margin-top:14px}th{background:#142B35;color:#fff;padding:6px 8px;font-size:10px;text-align:left}'+
+    'td{border:1px solid #ccd6d4;padding:5px 8px;font-size:10px}tr:nth-child(even){background:#F4F6F5}'+
+    '</style></head><body><h1>EO Finance Pro — '+esc(titulo)+'</h1><p>Emitido em '+new Date().toLocaleString('pt-BR')+'</p>'+
+    '<p>'+resumoHtml+'</p><table><thead><tr>'+colunas.map(c=>'<th>'+esc(c.t)+'</th>').join('')+'</tr></thead><tbody>'+corpo+'</tbody></table>'+
+    '</body></html>');
+  w.document.close();
+  setTimeout(()=>w.print(), 350);
+}
+function baixarArquivo(nome, conteudo, mime){
+  const blob = new Blob([conteudo], {type: mime});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nome;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+function baixarUrl(url, nome){
+  const a = document.createElement('a');
+  a.href = url; a.download = nome || ''; a.target = '_blank'; a.rel = 'noopener';
+  a.click();
+}
+
+/* ---------- Gráficos ---------- */
+const GRAFICOS = {};
+function destruirGraficos(){ Object.keys(GRAFICOS).forEach(k=>{ try{ GRAFICOS[k].destroy(); }catch(e){} delete GRAFICOS[k]; }); }
+const CORES = { verde:'#2D9871', dourado:'#C4A66A', azul:'#3E7CA6', vermelho:'#D95C5C', petroleo:'#142B35', verdeEsc:'#183F3A', cinza:'#7B858B' };
+function novaGrafico(id, config){
+  const el = document.getElementById(id);
+  if(!el || !window.Chart) return null;
+  if(GRAFICOS[id]){ try{ GRAFICOS[id].destroy(); }catch(e){} }
+  config.options = config.options || {};
+  config.options.responsive = true;
+  config.options.maintainAspectRatio = false;
+  GRAFICOS[id] = new Chart(el.getContext('2d'), config);
+  return GRAFICOS[id];
+}
+function temaGrafico(){ return getComputedStyle(document.body).getPropertyValue('--texto2').trim() || '#7B858B'; }
+
+/* ---------- Cache leve de clientes ---------- */
+let CACHE_CLIENTES = null, CACHE_CLIENTES_EM = 0;
+async function clientesParaSelecao(forcar){
+  if(!forcar && CACHE_CLIENTES && Date.now() - CACHE_CLIENTES_EM < 120000) return CACHE_CLIENTES;
+  const d = await api('listarClientes', { busca: '' });
+  CACHE_CLIENTES = d.lista; CACHE_CLIENTES_EM = Date.now();
+  return CACHE_CLIENTES;
+}
+async function jurosParaSelecao(){
+  const d = await api('listarJuros');
+  return d.lista.filter(j=>j.situacao === 'ativo');
+}
+
+/* ---------- Router ---------- */
+const VIEWS = {};
+function definirView(id, def){ VIEWS[id] = def; }
+async function renderView(id, forcar){
+  const def = VIEWS[id];
+  if(!def){ navegar('dashboard'); return; }
+  const perfisOk = !def.perfis || !STATE.usuario || def.perfis.includes(STATE.usuario.perfil);
+  if(!perfisOk){ toast('Acesso não permitido a esta área.', 'erro'); navegar('dashboard'); return; }
+  destruirGraficos();
+  fecharModal();
+  STATE.vistaAtual = id;
+  const conteudo = document.getElementById('conteudo');
+  document.getElementById('tituloVista').textContent = def.titulo;
+  document.querySelectorAll('.item-menu').forEach(a=>a.classList.toggle('ativo', a.dataset.vista === id));
+  conteudo.innerHTML = '<div class="vista">' + Array(6).fill('<div class="esqueleto" style="width:'+ (40+Math.random()*50).toFixed(0) +'%"></div>').join('') + '</div>';
+  try{
+    const el = document.createElement('div');
+    el.className = 'vista';
+    conteudo.innerHTML = '';
+    conteudo.appendChild(el);
+    await def.render(el);
+    atualizarIcones();
+    atualizarContadorNotificacoes();
+  }catch(e){
+    conteudo.innerHTML = '<div class="painel"><h4><i data-lucide="alert-triangle"></i> Erro ao carregar</h4><p class="texto-cinza">'+esc(e.message)+'</p>'+
+      '<button class="btn btn-suave mt-1" onclick="renderView(\''+id+'\', true)"><i data-lucide="refresh-cw"></i> Tentar novamente</button></div>';
+    atualizarIcones();
+  }
+}
+function navegar(id){
+  location.hash = '#/' + id;
+}
+window.addEventListener('hashchange', ()=>{
+  const id = (location.hash || '#/dashboard').replace('#/', '');
+  if(STATE.usuario) renderView(id);
+});
+
+/* ---------- Menu lateral ---------- */
+const MENU_ADMIN = [
+  { secao:'Principal', itens:[ ['dashboard','Dashboard','layout-dashboard'], ['relatorios','Relatórios','file-bar-chart'] ] },
+  { secao:'Clientes e acesso', itens:[ ['clientes','Clientes','users'], ['usuarios','Usuários','user-cog'] ] },
+  { secao:'Crédito', itens:[ ['solicitacoes','Solicitações','inbox'], ['emprestimos','Empréstimos','landmark'], ['parcelas','Parcelas','calendar-days'], ['juros','Modalidades de juros','percent'], ['simulador','Simulador','calculator'] ] },
+  { secao:'Financeiro', itens:[ ['pagamentos','Pagamentos','wallet'], ['cobrancas','Cobranças','megaphone'], ['renegociacoes','Renegociações','refresh-ccw'], ['contratos','Contratos','file-text'] ] },
+  { secao:'Sistema', itens:[ ['auditoria','Auditoria','scroll-text'], ['backups','Backups','database-backup'], ['configuracoes','Configurações','settings'], ['notificacoes','Notificações','bell'] ] }
+];
+const MENU_USUARIO = [
+  { secao:'Principal', itens:[ ['dashboard','Dashboard','layout-dashboard'], ['solicitar','Solicitar empréstimo','hand-coins'] ] },
+  { secao:'Meu crédito', itens:[ ['meus-emprestimos','Meus empréstimos','landmark'], ['minhas-parcelas','Minhas parcelas','calendar-days'], ['meus-pagamentos','Meus pagamentos','wallet'], ['meus-documentos','Contratos e recibos','file-text'] ] },
+  { secao:'Conta', itens:[ ['meus-dados','Meus dados','user'], ['notificacoes','Notificações','bell'] ] }
+];
+function buildSidebar(){
+  const isAdmin = STATE.usuario && STATE.usuario.perfil === 'ADMINISTRADOR';
+  const menu = isAdmin ? MENU_ADMIN : MENU_USUARIO;
+  document.getElementById('menuLateral').innerHTML = menu.map(sec=>
+    '<div class="secao-menu">'+esc(sec.secao)+'</div>' +
+    sec.itens.map(it=>'<a class="item-menu" href="#/'+it[0]+'" data-vista="'+it[0]+'"><i data-lucide="'+it[2]+'"></i><span class="rotulo-item">'+esc(it[1])+'</span></a>').join('')
+  ).join('');
+  atualizarIcones();
+}
+</script>
+
+<script>
+/* ==========================================================================
+   LOGIN, CONEXÃO (ENGRENAGEM) E SHELL
+   ========================================================================== */
+
+function ligarTelaLogin(){
+  const form = document.getElementById('formLogin');
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    document.getElementById('erroLogin').textContent = '';
+    if(!STATE.urlOk){
+      toast('Configure e teste a conexão antes de entrar.', 'aviso');
+      abrirModalEngrenagem();
+      return;
+    }
+    const btn = document.getElementById('btnEntrar');
+    btn.classList.add('botao-espere');
+    try{
+      const d = await api('login', {
+        login: document.getElementById('loginUsuario').value.trim(),
+        senha: document.getElementById('loginSenha').value,
+        agente: navigator.userAgent
+      });
+      STATE.token = d.token; STATE.usuario = d.usuario;
+      localStorage.setItem(CHAVE_TOKEN, d.token);
+      CACHE_CLIENTES = null;
+      document.getElementById('loginSenha').value = '';
+      abrirApp();
+      if(d.usuario.primeiro_acesso){
+        await trocarSenhaObrigatoria();
+      } else {
+        toast('Bem-vindo(a), ' + d.usuario.nome.split(' ')[0] + '!', 'sucesso');
+      }
+    }catch(err){
+      document.getElementById('erroLogin').textContent = err.message;
+      toast(err.message, 'erro');
+    }finally{
+      btn.classList.remove('botao-espere');
+    }
+  });
+  document.getElementById('btnOlho').addEventListener('click', ()=>{
+    const inp = document.getElementById('loginSenha');
+    const ver = inp.type === 'password';
+    inp.type = ver ? 'text' : 'password';
+    document.getElementById('btnOlho').innerHTML = '<i data-lucide="'+(ver?'eye-off':'eye')+'"></i>';
+    atualizarIcones();
+  });
+  document.getElementById('btnEngrenagemLogin').addEventListener('click', abrirModalEngrenagem);
+  document.getElementById('btnRecuperar').addEventListener('click', async ()=>{
+    abrirModal('Recuperar senha',
+      '<p class="texto-cinza" style="font-size:.88rem;margin-bottom:12px">Informe seu login ou e-mail. Se o usuário existir, uma senha temporária será enviada por e-mail e a troca será exigida no próximo acesso.</p>'+
+      '<div class="campo"><label>Login ou e-mail</label><input id="recLogin" type="text"></div>',
+      { largura:'estreito', icone:'key-round', rodape:
+        '<button type="button" class="btn btn-suave" id="recCancelar">Cancelar</button>'+
+        '<button type="button" class="btn btn-primario" id="recEnviar"><i data-lucide="send"></i> Enviar</button>' });
+    document.getElementById('recCancelar').onclick = fecharModal;
+    document.getElementById('recEnviar').onclick = async ()=>{
+      try{
+        const login = document.getElementById('recLogin').value.trim();
+        if(!login){ toast('Informe o login ou e-mail.', 'aviso'); return; }
+        const d = await api('solicitarRecuperacao', { login });
+        toast(d.mensagem, 'sucesso');
+        fecharModal();
+      }catch(e){ toast(e.message, 'erro'); }
+    };
+  });
+}
+
+function abrirModalEngrenagem(){
+  abrirModal('Configuração de conexão',
+    '<div class="passos-config"><b>Como configurar:</b> publique o Web App do Apps Script (Implantar → Nova implantação → Aplicativo da web, executar como <b>Eu</b>, acesso <b>Qualquer pessoa</b>) e cole aqui a URL terminada em <b>/exec</b>. A URL é salva apenas neste navegador e não contém credenciais.</div>'+
+    '<div class="campo"><label>URL do Web App (Google Apps Script)</label>'+
+    '<div class="envolve-input"><input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(obterApiUrl())+'"></div></div>'+
+    '<div class="estado-conexao"><span class="ponto" id="pontoModal"></span><span id="textoModal">Ainda não testada.</span></div>',
+    { largura:'estreito', icone:'settings', rodape:
+      '<button type="button" class="btn btn-suave" id="cfgCancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-dourado" id="cfgTestar"><i data-lucide="plug-zap"></i> Testar conexão</button>'+
+      '<button type="button" class="btn btn-primario" id="cfgSalvar"><i data-lucide="save"></i> Salvar</button>' });
+  document.getElementById('cfgCancelar').onclick = fecharModal;
+  document.getElementById('cfgTestar').onclick = async ()=>{
+    const url = document.getElementById('cfgUrl').value.trim();
+    const ponto = document.getElementById('pontoModal'), texto = document.getElementById('textoModal');
+    if(!url || !/https:\/\/script\.google/.test(url)){ ponto.className='ponto erro'; texto.textContent='Informe uma URL válida do Apps Script.'; return; }
+    ponto.className = 'ponto testando'; texto.textContent = 'Testando…';
+    STATE.url = url;
+    const ok = await testarConexao(true);
+    ponto.className = ok ? 'ponto ok' : 'ponto erro';
+    texto.textContent = ok ? document.getElementById('textoConexao').textContent : 'Falhou: verifique a URL, a implantação e o acesso "Qualquer pessoa".';
+  };
+  document.getElementById('cfgSalvar').onclick = async ()=>{
+    const url = document.getElementById('cfgUrl').value.trim();
+    if(!url){ toast('Informe a URL.', 'aviso'); return; }
+    STATE.url = url;
+    localStorage.setItem(CHAVE_URL, url);
+    const ok = await testarConexao(true);
+    if(ok){ toast('Conexão salva e validada.', 'sucesso'); fecharModal(); }
+    else toast('A conexão falhou — correção necessária antes de salvar como válida. A URL foi salva, mas o login permanece bloqueado até o teste passar.', 'erro');
+  };
+}
+
+/* ---------- Entrar / sair ---------- */
+function abrirApp(){
+  document.getElementById('telaLogin').classList.add('oculto');
+  document.getElementById('app').classList.remove('oculto');
+  const u = STATE.usuario;
+  document.getElementById('avatarIniciais').textContent = (u.nome||'?').split(' ').map(p=>p[0]).slice(0,2).join('').toUpperCase();
+  document.getElementById('nomeUsuarioTopo').textContent = u.nome;
+  document.getElementById('perfilUsuarioTopo').textContent = u.perfil === 'ADMINISTRADOR' ? 'Administrador' : (u.cliente_nome || 'Usuário');
+  buildSidebar();
+  atualizarContadorNotificacoes();
+  const inicial = (location.hash || '').replace('#/','');
+  navegar(VIEWS[inicial] ? inicial : 'dashboard');
+}
+function sairLocal(){
+  STATE.token = null; STATE.usuario = null; STATE.urlOk = false;
+  localStorage.removeItem(CHAVE_TOKEN);
+  CACHE_CLIENTES = null;
+  document.getElementById('app').classList.add('oculto');
+  document.getElementById('app').classList.remove('menu-aberto');
+  document.getElementById('telaLogin').classList.remove('oculto');
+  document.getElementById('erroLogin').textContent = '';
+  fecharModal();
+  destruirGraficos();
+  location.hash = '';
+  atualizarIcones();
+  testarConexao(true);
+}
+async function sair(){
+  const ok = await confirmar('Encerrar a sessão atual?', { titulo:'Sair', rotuloOk:'Sair' });
+  if(!ok) return;
+  try{ await api('logout'); }catch(e){}
+  toast('Sessão encerrada.', 'info');
+  sairLocal();
+}
+
+function ligarShell(){
+  document.getElementById('btnTema').addEventListener('click', alternarTema);
+  document.getElementById('btnNotificacoes').addEventListener('click', ()=>{ if(STATE.usuario) navegar('notificacoes'); });
+  document.getElementById('btnConta').addEventListener('click', abrirMenuConta);
+  document.getElementById('btnMenu').addEventListener('click', ()=>{
+    const app = document.getElementById('app');
+    if(window.innerWidth <= 1024){
+      app.classList.toggle('menu-aberto');
+      let fundo = document.querySelector('.fundo-movel');
+      if(app.classList.contains('menu-aberto')){
+        fundo = document.createElement('div');
+        fundo.className = 'fundo-movel';
+        fundo.addEventListener('click', ()=>{ app.classList.remove('menu-aberto'); fundo.remove(); });
+        document.body.appendChild(fundo);
+      } else if(fundo) fundo.remove();
+    } else {
+      app.classList.toggle('retraida');
+    }
+  });
+}
+
+function abrirMenuConta(){
+  const u = STATE.usuario;
+  abrirModal('Minha conta',
+    '<div class="grade-info mb-1">'+
+      '<div class="item"><small>Usuário</small><span>'+esc(u.nome)+'</span></div>'+
+      '<div class="item"><small>Login</small><span>'+esc(u.login)+'</span></div>'+
+      '<div class="item"><small>Perfil</small><span>'+esc(u.perfil === 'ADMINISTRADOR' ? 'Administrador' : 'Usuário')+'</span></div>'+
+      (u.cliente_nome ? '<div class="item"><small>Cliente vinculado</small><span>'+esc(u.cliente_nome)+'</span></div>' : '')+
+      '<div class="item"><small>Último acesso</small><span>'+fmtDataHora(u.ultimo_acesso)+'</span></div>'+
+    '</div>',
+    { largura:'estreito', icone:'circle-user-round', rodape:
+      '<button type="button" class="btn btn-suave" id="contaTrocar"><i data-lucide="key-round"></i> Alterar senha</button>'+
+      '<button type="button" class="btn btn-perigo" id="contaSair"><i data-lucide="log-out"></i> Sair</button>' });
+  document.getElementById('contaSair').onclick = sair;
+  document.getElementById('contaTrocar').onclick = ()=>modalAlterarSenha(false);
+}
+
+async function modalAlterarSenha(obrigatoria){
+  const corpo =
+    '<p class="texto-cinza" style="font-size:.86rem;margin-bottom:10px">A senha deve ter ao menos 8 caracteres, com letras e números.</p>'+
+    '<div class="campo"><label>'+(obrigatoria ? 'Senha temporária' : 'Senha atual')+'</label><input id="tsAtual" type="password"></div>'+
+    '<div class="campo"><label>Nova senha</label><input id="tsNova" type="password"></div>'+
+    '<div class="campo"><label>Confirmar nova senha</label><input id="tsConf" type="password"></div>';
+  if(obrigatoria){
+    abrirModal('Troca de senha obrigatória', corpo, { icone:'shield-alert', rodape:'<button type="button" class="btn btn-primario" id="tsSalvar"><i data-lucide="check"></i> Salvar nova senha</button>' });
+    const fechar = document.getElementById('btnFecharModal');
+    if(fechar) fechar.style.display = 'none';
+  } else {
+    abrirModal('Alterar senha', corpo, { icone:'key-round', rodape:'<button type="button" class="btn btn-suave" id="tsCancelar">Cancelar</button><button type="button" class="btn btn-primario" id="tsSalvar">Salvar</button>' });
+    document.getElementById('tsCancelar').onclick = fecharModal;
+  }
+  document.getElementById('tsSalvar').onclick = async ()=>{
+    const atual = document.getElementById('tsAtual').value;
+    const nova = document.getElementById('tsNova').value;
+    const conf = document.getElementById('tsConf').value;
+    if(!atual || !nova){ toast('Preencha todos os campos.', 'aviso'); return; }
+    if(nova.length < 8 || !/[A-Za-z]/.test(nova) || !/[0-9]/.test(nova)){ toast('A nova senha precisa ter 8+ caracteres com letras e números.', 'aviso'); return; }
+    if(nova !== conf){ toast('As senhas não coincidem.', 'aviso'); return; }
+    try{
+      await api('alterarSenha', { senha_atual: atual, nova_senha: nova });
+      toast('Senha alterada com sucesso.', 'sucesso');
+      fecharModal();
+    }catch(e){ toast(e.message, 'erro'); }
+  };
+}
+async function trocarSenhaObrigatoria(){
+  return new Promise(async (resolve)=>{
+    await modalAlterarSenha(true);
+    const observar = setInterval(()=>{
+      if(!document.querySelector('.modal-fundo')){ clearInterval(observar); resolve(); toast('Senha atualizada. Bem-vindo(a)!', 'sucesso'); }
+    }, 500);
+  });
+}
+
+async function atualizarContadorNotificacoes(){
+  if(!STATE.usuario) return;
+  try{
+    const d = await api('contarNotificacoes');
+    const badge = document.getElementById('badgeNotif');
+    badge.textContent = d.nao_lidas;
+    badge.classList.toggle('oculto', !d.nao_lidas);
+  }catch(e){}
+}
+
+/* ---------- Inicialização ---------- */
+window.addEventListener('DOMContentLoaded', async ()=>{
+  STATE.url = obterApiUrl();
+  aplicarTemaSalvo();
+  atualizarIcones();
+  ligarTelaLogin();
+  ligarShell();
+  const token = localStorage.getItem(CHAVE_TOKEN);
+  if(token){
+    STATE.token = token;
+    try{
+      const d = await api('verificarSessao');
+      STATE.usuario = d.usuario;
+      abrirApp();
+      if(d.usuario.primeiro_acesso) trocarSenhaObrigatoria();
+    }catch(e){ sairLocal(); }
+  }
+  testarConexao(true);
+});
+</script>
+
+<script>
+/* ==========================================================================
+   DASHBOARD — ADMINISTRATIVO E DO USUÁRIO
+   ========================================================================== */
+function cardHTML(rotulo, valor, icone, extras, formato){
+  const classeFormato = formato === 'moeda' ? 'mono' : '';
+  return '<div class="card '+(extras||'')+'"><div class="rotulo"><i data-lucide="'+icone+'"></i>'+esc(rotulo)+'</div>'+
+         '<div class="valor '+classeFormato+'">'+valor+'</div></div>';
+}
+function opcoesPeriodo(){
+  return '<option value="todos">Todo o histórico</option><option value="hoje">Hoje</option><option value="7">Últimos 7 dias</option>'+
+    '<option value="30">Últimos 30 dias</option><option value="mes_atual">Mês atual</option><option value="mes_anterior">Mês anterior</option>'+
+    '<option value="ano_atual">Ano atual</option><option value="personalizado">Período personalizado</option>';
+}
+
+function definirViewDashboard(){
+  definirView('dashboard', {
+    titulo: 'Dashboard',
+    render: async (el)=>{
+      if(STATE.usuario.perfil === 'ADMINISTRADOR') await renderDashboardAdmin(el);
+      else await renderDashboardUsuario(el);
+    }
+  });
+}
+
+async function renderDashboardAdmin(el){
+  const [clientes, juros] = await Promise.all([clientesParaSelecao(), jurosParaSelecao()]);
+  el.innerHTML =
+    '<div class="barra-ferramentas">'+
+      '<div class="campo"><label>Período</label><select id="dPeriodo">'+opcoesPeriodo()+'</select></div>'+
+      '<div class="campo oculto" id="dCampoDe"><label>De</label><input type="date" id="dDe"></div>'+
+      '<div class="campo oculto" id="dCampoAte"><label>Até</label><input type="date" id="dAte"></div>'+
+      '<div class="campo"><label>Cliente</label><select id="dCliente"><option value="">Todos</option>'+
+        clientes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.nome)+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Modalidade</label><select id="dModalidade"><option value="">Todas</option>'+
+        juros.map(j=>'<option value="'+esc(j.id)+'">'+esc(j.nome)+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Situação</label><select id="dSituacao"><option value="">Todas</option>'+
+        Object.keys(MAPA_STATUS_EMPRESTIMO).map(s=>'<option value="'+s+'">'+esc(MAPA_STATUS_EMPRESTIMO[s][1])+'</option>').join('')+'</select></div>'+
+      '<div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-primario" id="dAtualizar"><i data-lucide="refresh-cw"></i> Atualizar</button></div>'+
+    '</div>'+
+    '<div class="grade-cards" id="dCards"></div>'+
+    '<div class="grade-graficos" id="dGraficos"></div>';
+
+  const montar = async ()=>{
+    carregando(true, 'Calculando indicadores…');
+    try{
+      const filtros = {
+        periodo: document.getElementById('dPeriodo').value,
+        cliente_id: document.getElementById('dCliente').value,
+        taxa_id: document.getElementById('dModalidade').value,
+        situacao: document.getElementById('dSituacao').value,
+        de: document.getElementById('dDe') ? document.getElementById('dDe').value : '',
+        ate: document.getElementById('dAte') ? document.getElementById('dAte').value : ''
+      };
+      const d = await api('dashboardAdmin', { filtros });
+      const c = d.cards;
+      document.getElementById('dCards').innerHTML = [
+        cardHTML('Total emprestado', fmtBRL(c.total_emprestado), 'banknote', 'borda-dourada', 'moeda'),
+        cardHTML('Total a receber', fmtBRL(c.total_a_receber), 'clock', '', 'moeda'),
+        cardHTML('Total recebido', fmtBRL(c.total_recebido), 'wallet', 'borda-verde', 'moeda'),
+        cardHTML('Juros contratados', fmtBRL(c.juros_contratados), 'percent', '', 'moeda'),
+        cardHTML('Juros recebidos', fmtBRL(c.juros_recebidos), 'coins', 'borda-verde', 'moeda'),
+        cardHTML('Saldo da carteira', fmtBRL(c.saldo_carteira), 'scale', c.saldo_carteira >= 0 ? '' : '', 'moeda'),
+        cardHTML('Total de clientes', fmtNum(c.total_clientes), 'users', 'borda-azul'),
+        cardHTML('Clientes ativos', fmtNum(c.clientes_ativos), 'user-check', 'borda-verde'),
+        cardHTML('Empréstimos ativos', fmtNum(c.emprestimos_ativos), 'landmark', 'borda-azul'),
+        cardHTML('Empréstimos quitados', fmtNum(c.emprestimos_quitados), 'badge-check', 'borda-verde'),
+        cardHTML('Aguardando aprovação', fmtNum(c.solicitacoes_aguardando), 'inbox', c.solicitacoes_aguardando ? 'borda-dourada' : ''),
+        cardHTML('Parcelas vencidas', fmtNum(c.parcelas_vencidas), 'calendar-x', c.parcelas_vencidas ? 'borda-vermelha' : ''),
+        cardHTML('Parcelas a vencer', fmtNum(c.parcelas_a_vencer), 'calendar-clock', ''),
+        cardHTML('Total em atraso', fmtBRL(c.total_em_atraso), 'alert-octagon', c.total_em_atraso ? 'borda-vermelha' : '', 'moeda'),
+        cardHTML('Taxa de inadimplência', fmtPct(c.taxa_inadimplencia), 'trending-down', c.taxa_inadimplencia > 10 ? 'borda-vermelha' : 'borda-verde')
+      ].join('');
+
+      const rot = d.graficos.rotulos;
+      const corTexto = temaGrafico();
+      const gradeG = {
+        'Empréstimos concedidos por mês': '<canvas id="gEmp"></canvas>',
+        'Valores recebidos por mês': '<canvas id="gRec"></canvas>',
+        'Juros recebidos por mês': '<canvas id="gJuros"></canvas>',
+        'Evolução da carteira (saldo a receber)': '<canvas id="gCart"></canvas>',
+        'Inadimplência no período': '<canvas id="gInad"></canvas>',
+        'Parcelas por situação': '<canvas id="gSit"></canvas>',
+        'Emprestado × Recebido': '<canvas id="gComp"></canvas>',
+        'Maiores saldos devedores': '<canvas id="gTop"></canvas>'
+      };
+      document.getElementById('dGraficos').innerHTML = Object.keys(gradeG).map(t=>
+        '<div class="painel"><h4><i data-lucide="chart-line"></i>'+esc(t)+'</h4><div class="caixa-grafico">'+gradeG[t]+'</div></div>').join('');
+      atualizarIcones();
+
+      const baseAxis = { ticks:{ color: corTexto, maxTicksLimit: 14 }, grid:{ color:'rgba(123,133,139,.15)' } };
+      const legenda = { labels:{ color: corTexto, boxWidth: 12 } };
+      novaGrafico('gEmp', { type:'bar', data:{ labels:rot, datasets:[{ label:'Emprestado (R$)', data:d.graficos.emprestimos_valor, backgroundColor:CORES.dourado, borderRadius:6 }] }, options:{ plugins:{ legend:{ display:false } }, scales:{ x:baseAxis, y:baseAxis } } });
+      novaGrafico('gRec', { type:'line', data:{ labels:rot, datasets:[{ label:'Recebido (R$)', data:d.graficos.recebidos, borderColor:CORES.verde, backgroundColor:'rgba(45,152,113,.14)', fill:true, tension:.35, pointRadius:2 }] }, options:{ plugins:{ legend:{ display:false } }, scales:{ x:baseAxis, y:baseAxis } } });
+      novaGrafico('gJuros', { type:'line', data:{ labels:rot, datasets:[{ label:'Juros recebidos (R$)', data:d.graficos.juros_recebidos, borderColor:CORES.azul, backgroundColor:'rgba(62,124,166,.14)', fill:true, tension:.35, pointRadius:2 }] }, options:{ plugins:{ legend:{ display:false } }, scales:{ x:baseAxis, y:baseAxis } } });
+      novaGrafico('gCart', { type:'line', data:{ labels:rot, datasets:[{ label:'Saldo a receber', data:d.graficos.evolucao_carteira, borderColor:CORES.petroleo, backgroundColor:'rgba(20,43,53,.10)', fill:true, tension:.3, pointRadius:2 }] }, options:{ plugins:{ legend:{ display:false } }, scales:{ x:baseAxis, y:baseAxis } } });
+      novaGrafico('gInad', { type:'bar', data:{ labels:rot, datasets:[{ label:'Inadimplência (%)', data:d.graficos.inadimplencia, backgroundColor:CORES.vermelho, borderRadius:6 }] }, options:{ plugins:{ legend:{ display:false } }, scales:{ x:baseAxis, y:{...baseAxis, ticks:{...baseAxis.ticks, callback:(v)=>v+'%'} } } } });
+      const sit = d.graficos.parcelas_situacao;
+      novaGrafico('gSit', { type:'doughnut', data:{ labels:['A vencer','Pendente','Vencida','Parcial','Paga','Renegociada','Cancelada'],
+        datasets:[{ data:[sit.a_vencer||0, sit.pendente||0, sit.vencida||0, sit.parcial||0, sit.paga||0, sit.renegociada||0, sit.cancelada||0],
+        backgroundColor:[CORES.dourado,'#B8934C',CORES.vermelho,CORES.azul,CORES.verde,'#8F7434',CORES.cinza] }] }, options:{ plugins:{ legend:legenda } } });
+      novaGrafico('gComp', { type:'bar', data:{ labels:rot, datasets:[
+        { label:'Emprestado', data:d.graficos.comparativo.emprestado, backgroundColor:CORES.dourado, borderRadius:5 },
+        { label:'Recebido', data:d.graficos.comparativo.recebido, backgroundColor:CORES.verde, borderRadius:5 }] },
+        options:{ plugins:{ legend:legenda }, scales:{ x:baseAxis, y:baseAxis } } });
+      const top = d.graficos.top_saldos;
+      novaGrafico('gTop', { type:'bar', data:{ labels: top.map(t=>t.cliente), datasets:[{ label:'Saldo devedor', data:top.map(t=>t.saldo), backgroundColor:CORES.vermelho, borderRadius:6 }] },
+        options:{ indexAxis:'y', plugins:{ legend:{ display:false } }, scales:{ x:baseAxis, y:{ ...baseAxis, ticks:{ color:corTexto, autoSkip:false, font:{size:10} } } } } });
+    } finally { carregando(false); }
+  };
+
+  document.getElementById('dPeriodo').addEventListener('change', ()=>{
+    const per = document.getElementById('dPeriodo').value;
+    document.getElementById('dCampoDe').classList.toggle('oculto', per !== 'personalizado');
+    document.getElementById('dCampoAte').classList.toggle('oculto', per !== 'personalizado');
+  });
+  document.getElementById('dAtualizar').addEventListener('click', montar);
+  ['dCliente','dModalidade','dSituacao','dDe','dAte'].forEach(id=>{
+    document.getElementById(id).addEventListener('change', montar);
+  });
+  await montar();
+}
+</script>
+
+<script>
+/* ==========================================================================
+   VISTA: CLIENTES
+   ========================================================================== */
+async function renderClientes(el){
+  el.innerHTML =
+    '<div class="barra-ferramentas">'+
+      '<div class="campo"><label>Pesquisar por nome, CPF ou ID</label><input id="cliBusca" type="text" placeholder="Ex.: Maria ou 123.456.789-00"></div>'+
+      '<div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-primario" id="cliBuscar"><i data-lucide="search"></i> Pesquisar</button></div>'+
+      '<div class="espaco-flex"></div>'+
+      '<div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-dourado" id="cliNovo"><i data-lucide="user-plus"></i> Novo cliente</button></div>'+
+    '</div>'+
+    '<div id="cliTabela"></div>';
+  const buscar = async ()=>{
+    const d = await api('listarClientes', { busca: document.getElementById('cliBusca').value });
+    document.getElementById('cliTabela').innerHTML =
+      tabelaHTML([
+        { t:'ID', k:'id' }, { t:'Nome', k:'nome' }, { t:'CPF', k:'cpf' }, { t:'Telefone', k:'telefone' },
+        { t:'Cidade', k:'cidade', f:r=>esc(r.cidade)+(r.estado?' / '+esc(r.estado):'') },
+        { t:'Renda', k:'renda_mensal', m:'moeda', num:true }, { t:'Saldo devedor', k:'saldo_devedor', m:'moeda', num:true },
+        { t:'Situação', k:'situacao', f:r=>badge(r.situacao, MAPA_STATUS_CLIENTE) }
+      ], d.lista, { contagem:true, acoes:(r)=>
+        botaoAcao('eye','Detalhes','texto-verde','verCliente(\''+r.id+'\')')+
+        botaoAcao('pencil','Editar','','abrirFormCliente(\''+r.id+'\')')+
+        (r.situacao === 'bloqueado'
+          ? botaoAcao('lock-open','Desbloquear','texto-verde','alternarBloqueioCliente(\''+r.id+'\',\'ativo\')')
+          : botaoAcao('lock','Bloquear','texto-vermelho','alternarBloqueioCliente(\''+r.id+'\',\'bloqueado\')')) });
+    atualizarIcones();
+  };
+  document.getElementById('cliBuscar').onclick = buscar;
+  document.getElementById('cliBusca').addEventListener('keydown', e=>{ if(e.key==='Enter') buscar(); });
+  document.getElementById('cliNovo').onclick = ()=>abrirFormCliente(null);
+  await buscar();
+}
+window.__cli = {};
+async function abrirFormCliente(id){
+  const cli = id ? (await api('obterCliente', { cliente_id: id })).cliente : {};
+  window.__cli = cli;
+  const camp = (campo, rotulo, tipo, extra)=>{
+    return '<div class="campo"><label>'+rotulo+'</label><input id="cf_'+campo+'" type="'+(tipo||'text')+'" value="'+esc(cli[campo]||'')+'" '+(extra||'')+'></div>';
+  };
+  abrirModal(id ? 'Editar cliente — '+esc(cli.id) : 'Novo cliente',
+    '<div class="linha-form">'+
+      camp('nome','Nome completo *','text','autocomplete="off"')+
+      '<div class="campo"><label>CPF *</label><input id="cf_cpf" class="m-cpf" type="text" value="'+esc(cli.cpf||'')+'" placeholder="000.000.000-00"></div>'+
+    '</div>'+
+    '<div class="linha-form">'+
+      camp('data_nascimento','Data de nascimento','date')+
+      camp('email','E-mail','email')+
+    '</div>'+
+    '<div class="linha-form">'+
+      '<div class="campo"><label>Telefone</label><input id="cf_telefone" class="m-fone" type="text" value="'+esc(cli.telefone||'')+'"></div>'+
+      '<div class="campo"><label>WhatsApp</label><input id="cf_whatsapp" class="m-fone" type="text" value="'+esc(cli.whatsapp||'')+'"></div>'+
+    '</div>'+
+    '<div class="linha-form tres">'+
+      '<div class="campo"><label>CEP</label><input id="cf_cep" class="m-cep" type="text" value="'+esc(cli.cep||'')+'" placeholder="00000-000"></div>'+
+      camp('endereco','Endereço')+
+      camp('numero','Número')+
+    '</div>'+
+    '<div class="linha-form tres">'+
+      camp('complemento','Complemento')+
+      camp('bairro','Bairro')+
+      camp('cidade','Cidade')+
+    '</div>'+
+    '<div class="linha-form tres">'+
+      '<div class="campo"><label>Estado (UF)</label><input id="cf_estado" maxlength="2" value="'+esc(cli.estado||'')+'"></div>'+
+      camp('profissao','Profissão')+
+      camp('empresa','Empresa')+
+    '</div>'+
+    '<div class="linha-form tres">'+
+      '<div class="campo"><label>Renda mensal</label><input id="cf_renda_mensal" class="m-moeda" type="text" value="'+(cli.renda_mensal?fmtBRL(cli.renda_mensal):'')+'"></div>'+
+      '<div class="campo"><label>Situação</label><select id="cf_situacao">'+
+        ['ativo','bloqueado','inativo'].map(s=>'<option value="'+s+'"'+(cli.situacao===s?' selected':'')+'>'+MAPA_STATUS_CLIENTE[s][1]+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Observações</label><input id="cf_observacoes" type="text" value="'+esc(cli.observacoes||'')+'"></div>'+
+    '</div>',
+    { largura:'largo', icone:'user-round', rodape:
+      '<button type="button" class="btn btn-suave" id="cfCancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-primario" id="cfSalvar"><i data-lucide="save"></i> Salvar cliente</button>' });
+  ligarBuscaCep(document.getElementById('cf_cep'), (campo)=>document.getElementById('cf_'+campo));
+  document.getElementById('cfCancelar').onclick = fecharModal;
+  document.getElementById('cfSalvar').onclick = async (e)=>{
+    const btn = e.currentTarget;
+    const g = (c)=>document.getElementById('cf_'+c).value.trim();
+    if(!g('nome') || g('nome').length < 3){ toast('Informe o nome completo.', 'aviso'); return; }
+    const cpf = g('cpf').replace(/\D/g,'');
+    if(!validarCPF(cpf)){ toast('CPF inválido — confira os dígitos.', 'erro'); return; }
+    btn.classList.add('botao-espere');
+    try{
+      const d = await api('salvarCliente', { cliente: {
+        id: cli.id || '', nome: g('nome'), cpf: cpf, data_nascimento: g('data_nascimento'),
+        telefone: g('telefone'), whatsapp: g('whatsapp'), email: g('email'), cep: g('cep'),
+        endereco: g('endereco'), numero: g('numero'), complemento: g('complemento'), bairro: g('bairro'),
+        cidade: g('cidade'), estado: g('estado'), profissao: g('profissao'), empresa: g('empresa'),
+        renda_mensal: parseValor(g('renda_mensal')), situacao: g('situacao'), observacoes: g('observacoes')
+      }});
+      toast(d.mensagem, 'sucesso');
+      fecharModal();
+      CACHE_CLIENTES = null;
+      if(STATE.vistaAtual === 'clientes') renderView('clientes', true);
+    }catch(err){ toast(err.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); }
+  };
+}
+async function alternarBloqueioCliente(id, situacao){
+  const just = await confirmar('Alterar situação do cliente para "'+situacao+'"?', { perigo: situacao==='bloqueado', justificativa: situacao==='bloqueado', titulo:'Situação do cliente' });
+  if(!just) return;
+  try{
+    const d = await api('alterarSituacaoCliente', { cliente_id: id, situacao, justificativa: typeof just === 'string' ? just : '' });
+    toast(d.mensagem, 'sucesso');
+    CACHE_CLIENTES = null;
+    renderView('clientes', true);
+  }catch(e){ toast(e.message, 'erro'); }
+}
+async function verCliente(id){
+  carregando(true, 'Carregando histórico…');
+  try{
+    const d = await api('obterCliente', { cliente_id: id });
+    const c = d.cliente;
+    const item = (rotulo, v)=>'<div class="item"><small>'+rotulo+'</small><span>'+v+'</span></div>';
+    abrirModal('Cliente — '+esc(c.nome),
+      '<div class="grade-info">'+
+        item('ID', esc(c.id))+item('CPF', esc(c.cpf))+item('Nascimento', fmtData(c.data_nascimento))+
+        item('Telefone', esc(c.telefone))+item('WhatsApp', esc(c.whatsapp))+item('E-mail', esc(c.email))+
+        item('Endereço', esc(c.endereco+' '+c.numero+(c.complemento?' · '+c.complemento:'')))+
+        item('Bairro/Cidade', esc(c.bairro+' · '+c.cidade+'/'+c.estado))+item('CEP', esc(c.cep))+
+        item('Profissão', esc(c.profissao))+item('Empresa', esc(c.empresa))+item('Renda', fmtBRL(c.renda_mensal))+
+        item('Situação', badge(c.situacao, MAPA_STATUS_CLIENTE))+item('Cadastro', fmtDataHora(c.criado_em))+
+        item('Observações', esc(c.observacoes || '—'))+
+      '</div>'+
+      '<div class="linha-form tres" style="margin-top:16px">'+
+        '<div class="card borda-dourada"><div class="rotulo"><i data-lucide="landmark"></i>Empréstimos</div><div class="valor">'+fmtNum(d.resumo.total_emprestimos)+'</div></div>'+
+        '<div class="card borda-vermelha"><div class="rotulo"><i data-lucide="scale"></i>Saldo devedor</div><div class="valor mono">'+fmtBRL(d.resumo.saldo_devedor)+'</div></div>'+
+        '<div class="card borda-verde"><div class="rotulo"><i data-lucide="wallet"></i>Total pago</div><div class="valor mono">'+fmtBRL(d.resumo.total_pago)+'</div></div>'+
+      '</div>'+
+      '<div class="subtitulo-bloco"><i data-lucide="landmark"></i>Histórico de empréstimos</div>'+
+      tabelaHTML([{t:'ID',k:'id'},{t:'Data',k:'data_solicitacao',m:'data'},{t:'Valor',k:'valor_aprovado',m:'moeda',num:true},
+        {t:'Parcelas',k:'qtd_parcelas'},{t:'Taxa',f:r=>fmtPct(r.percentual)},{t:'Total',k:'total_contratado',m:'moeda',num:true},
+        {t:'Situação',k:'status',f:r=>badge(r.status, MAPA_STATUS_EMPRESTIMO)}], d.emprestimos)+
+      '<div class="subtitulo-bloco"><i data-lucide="calendar-x"></i>Pendências atuais</div>'+
+      tabelaHTML([{t:'Parcela',f:r=>esc(r.emprestimo_id)+' · '+r.numero},{t:'Vencimento',k:'data_vencimento',m:'data'},
+        {t:'Valor',k:'valor_total',m:'moeda',num:true},{t:'Encargos',k:'encargos_atraso',m:'moeda',num:true},
+        {t:'Saldo',k:'saldo_restante',m:'moeda',num:true},{t:'Situação',k:'status',f:r=>badge(r.status, MAPA_STATUS_PARCELA)}], d.parcelas_pendentes,
+        { vazia:'Nenhuma pendência — cliente em dia.' })+
+      '<div class="subtitulo-bloco"><i data-lucide="wallet"></i>Últimos pagamentos</div>'+
+      tabelaHTML([{t:'ID',k:'id'},{t:'Data',k:'data_pagamento',m:'data'},{t:'Valor',k:'valor',m:'moeda',num:true},
+        {t:'Forma',k:'forma',f:r=>esc(fmtForma(r.forma))},{t:'Contrato',k:'emprestimo_id'}], d.pagamentos.slice(0,10),
+        { vazia:'Sem pagamentos registrados.' }),
+      { largura:'largo', icone:'user-round' });
+  }finally{ carregando(false); }
+}
+
+/* ==========================================================================
+   VISTA: USUÁRIOS (exclusiva do administrador)
+   ========================================================================== */
+async function renderUsuarios(el){
+  el.innerHTML =
+    '<div class="barra-ferramentas"><p class="texto-cinza" style="font-size:.86rem;margin:0">Somente o administrador cria e gerencia usuários. Todo usuário comum deve estar vinculado a um cliente e trocar a senha temporária no primeiro acesso.</p>'+
+      '<div class="espaco-flex"></div><div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-dourado" id="usrNovo"><i data-lucide="user-plus"></i> Novo usuário</button></div></div>'+
+    '<div id="usrTabela"></div>';
+  const buscar = async ()=>{
+    const d = await api('listarUsuarios');
+    document.getElementById('usrTabela').innerHTML =
+      tabelaHTML([
+        { t:'ID', k:'id' }, { t:'Nome', k:'nome' }, { t:'Login', k:'login' }, { t:'E-mail', k:'email' },
+        { t:'Cliente vinculado', k:'cliente_nome' },
+        { t:'Perfil', k:'perfil', f:r=>r.perfil==='ADMINISTRADOR' ? badge('admin',{admin:['b-dourado','Administrador']}) : badge('usr',{usr:['b-azul','Usuário']}) },
+        { t:'Situação', k:'situacao', f:r=>badge(r.situacao, MAPA_STATUS_USUARIO) },
+        { t:'Último acesso', k:'ultimo_acesso', m:'datahora' }
+      ], d.lista, { contagem:true, acoes:(r)=>
+        botaoAcao('pencil','Editar','','abrirFormUsuario(\''+r.id+'\')')+
+        (r.situacao === 'bloqueado'
+          ? botaoAcao('lock-open','Desbloquear','texto-verde','alternarBloqueioUsuario(\''+r.id+'\',\'ativo\')')
+          : botaoAcao('lock','Bloquear','texto-vermelho','alternarBloqueioUsuario(\''+r.id+'\',\'bloqueado\')'))+
+        botaoAcao('key-round','Redefinir senha','texto-dourado','redefinirSenhaUsuario(\''+r.id+'\')') });
+    atualizarIcones();
+  };
+  document.getElementById('usrNovo').onclick = ()=>abrirFormUsuario(null);
+  await buscar();
+}
+async function abrirFormUsuario(id){
+  const [usuarios, clientes] = await Promise.all([api('listarUsuarios'), clientesParaSelecao()]);
+  const u = id ? usuarios.lista.find(x=>x.id === id) : {};
+  abrirModal(id ? 'Editar usuário — '+esc(u.id) : 'Novo usuário',
+    '<div class="linha-form">'+
+      '<div class="campo"><label>Nome *</label><input id="uf_nome" type="text" value="'+esc(u.nome||'')+'"></div>'+
+      '<div class="campo"><label>E-mail *</label><input id="uf_email" type="email" value="'+esc(u.email||'')+'"></div>'+
+    '</div>'+
+    '<div class="linha-form">'+
+      '<div class="campo"><label>Login *</label><input id="uf_login" type="text" value="'+esc(u.login||'')+'"></div>'+
+      '<div class="campo"><label>Perfil *</label><select id="uf_perfil">'+
+        '<option value="USUARIO"'+(u.perfil!=='ADMINISTRADOR'?' selected':'')+'>Usuário</option>'+
+        '<option value="ADMINISTRADOR"'+(u.perfil==='ADMINISTRADOR'?' selected':'')+'>Administrador</option></select></div>'+
+    '</div>'+
+    '<div class="campo"><label>Cliente vinculado</label><select id="uf_cliente"><option value="">— (obrigatório para usuário comum) —</option>'+
+      clientes.map(c=>'<option value="'+esc(c.id)+'"'+(u.cliente_id===c.id?' selected':'')+'>'+esc(c.nome)+' ('+esc(c.id)+')</option>').join('')+'</select></div>'+
+    (id ? '' : '<div class="campo"><label>Senha temporária (opcional)</label><input id="uf_senha" type="text" placeholder="Deixe vazio para gerar automaticamente"></div>'+
+      '<p class="texto-cinza" style="font-size:.8rem">A senha será gerada com hash + salt e a troca será exigida no primeiro acesso.</p>'),
+    { largura:'largo', icone:'user-cog', rodape:
+      '<button type="button" class="btn btn-suave" id="ufCancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-primario" id="ufSalvar"><i data-lucide="save"></i> Salvar usuário</button>' });
+  document.getElementById('ufCancelar').onclick = fecharModal;
+  document.getElementById('ufSalvar').onclick = async (e)=>{
+    const btn = e.currentTarget;
+    const g = (c)=>document.getElementById('uf_'+c).value.trim();
+    btn.classList.add('botao-espere');
+    try{
+      const d = await api('salvarUsuario', {
+        usuario: { id: u.id || '', nome: g('nome'), email: g('email'), login: g('login'), perfil: g('perfil'), cliente_id: g('cliente') },
+        senha_temporaria: document.getElementById('uf_senha') ? document.getElementById('uf_senha').value : undefined
+      });
+      toast(d.mensagem, 'sucesso');
+      if(d.senha_temporaria){
+        abrirModal('Usuário criado — senha temporária',
+          '<p>Informe esta senha temporária ao usuário por canal seguro. Ela <b>não</b> ficará visível novamente:</p>'+
+          '<div class="campo"><input id="senhaTempBox" readonly value="'+esc(d.senha_temporaria)+'" style="font-size:1.2rem;letter-spacing:.06em"></div>',
+          { largura:'estreito', icone:'key-round', rodape:'<button type="button" class="btn btn-dourado" id="copiarSenha"><i data-lucide="copy"></i> Copiar</button>' });
+        document.getElementById('copiarSenha').onclick = ()=>{
+          navigator.clipboard && navigator.clipboard.writeText(d.senha_temporaria);
+          toast('Senha copiada.', 'sucesso');
+        };
+      } else fecharModal();
+      renderView('usuarios', true);
+    }catch(err){ toast(err.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); }
+  };
+}
+async function alternarBloqueioUsuario(id, situacao){
+  const just = await confirmar('Alterar situação do usuário para "'+situacao+'"?', { perigo: situacao==='bloqueado', justificativa: situacao==='bloqueado' });
+  if(!just) return;
+  try{
+    const d = await api('alterarSituacaoUsuario', { usuario_id: id, situacao, justificativa: typeof just === 'string' ? just : '' });
+    toast(d.mensagem, 'sucesso');
+    renderView('usuarios', true);
+  }catch(e){ toast(e.message, 'erro'); }
+}
+async function redefinirSenhaUsuario(id){
+  const just = await confirmar('Gerar nova senha temporária para este usuário? O acesso atual dele permanece válido até o fim da sessão.', { titulo:'Redefinir senha', rotuloOk:'Redefinir' });
+  if(!just) return;
+  try{
+    const d = await api('redefinirSenha', { usuario_id: id });
+    abrirModal('Senha redefinida',
+      '<p>Nova senha temporária (troca obrigatória no próximo login). Não será exibida novamente:</p>'+
+      '<div class="campo"><input readonly id="senhaTempBox2" value="'+esc(d.senha_temporaria)+'" style="font-size:1.2rem;letter-spacing:.06em"></div>',
+      { largura:'estreito', icone:'key-round', rodape:'<button type="button" class="btn btn-dourado" id="copiarSenha2"><i data-lucide="copy"></i> Copiar</button>' });
+    document.getElementById('copiarSenha2').onclick = ()=>{
+      navigator.clipboard && navigator.clipboard.writeText(d.senha_temporaria);
+      toast('Senha copiada.', 'sucesso');
+    };
+  }catch(e){ toast(e.message, 'erro'); }
+}
+</script>
+
+<script>
+/* ==========================================================================
+   VISTA: MODALIDADES DE JUROS
+   ========================================================================== */
+const NOMES_PERIODICIDADE = { mensal:'Mensal', quinzenal:'Quinzenal', semanal:'Semanal', diaria:'Diária' };
+const NOMES_METODO = { simples:'Juros simples', composto:'Juros compostos', price:'Tabela Price', sac:'SAC', taxa_fixa:'Taxa fixa', personalizado:'Personalizado' };
+
+async function renderJuros(el){
+  el.innerHTML =
+    '<div class="barra-ferramentas"><p class="texto-cinza" style="font-size:.86rem;margin:0">Alterar uma modalidade não modifica contratos já aprovados — eles guardam suas condições originais.</p>'+
+      '<div class="espaco-flex"></div><div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-dourado" id="juroNovo"><i data-lucide="percent"></i> Nova modalidade</button></div></div>'+
+    '<div id="juroTabela"></div>';
+  const buscar = async ()=>{
+    const d = await api('listarJuros');
+    document.getElementById('juroTabela').innerHTML =
+      tabelaHTML([
+        { t:'ID', k:'id' }, { t:'Nome', k:'nome' }, { t:'Descrição', k:'descricao' },
+        { t:'Taxa', f:r=>'<b class="mono">'+fmtPct(r.percentual)+'</b> '+esc(NOMES_PERIODICIDADE[r.periodicidade]||r.periodicidade) },
+        { t:'Método', k:'metodo_calculo', f:r=>esc(NOMES_METODO[r.metodo_calculo]||r.metodo_calculo) },
+        { t:'Multa', k:'multa_atraso', f:r=>fmtPct(r.multa_atraso), num:true },
+        { t:'Mora/dia', k:'juros_mora_dia', f:r=>fmtPct(r.juros_mora_dia), num:true },
+        { t:'Validade', k:'validade', m:'data' },
+        { t:'Situação', k:'situacao', f:r=>r.situacao==='ativo'?badge('a',['b-verde','Ativa']):badge('i',['b-cinza','Inativa']) }
+      ], d.lista, { contagem:true, acoes:(r)=>botaoAcao('pencil','Editar','','abrirFormJuros(\''+r.id+'\')') });
+    atualizarIcones();
+  };
+  document.getElementById('juroNovo').onclick = ()=>abrirFormJuros(null);
+  await buscar();
+}
+window.__jurosCache = [];
+async function abrirFormJuros(id){
+  const d = await api('listarJuros');
+  window.__jurosCache = d.lista;
+  const j = id ? d.lista.find(x=>x.id === id) : {};
+  const sel = (campo, valor, mapa)=>'<select id="jf_'+campo+'">'+Object.keys(mapa).map(k=>'<option value="'+k+'"'+(valor===k?' selected':'')+'>'+mapa[k]+'</option>').join('')+'</select>';
+  abrirModal(id ? 'Editar modalidade — '+esc(j.nome) : 'Nova modalidade de juros',
+    '<div class="linha-form">'+
+      '<div class="campo"><label>Nome *</label><input id="jf_nome" type="text" value="'+esc(j.nome||'')+'"></div>'+
+      '<div class="campo"><label>Descrição</label><input id="jf_descricao" type="text" value="'+esc(j.descricao||'')+'"></div>'+
+    '</div>'+
+    '<div class="linha-form tres">'+
+      '<div class="campo"><label>Percentual da taxa * </label><input id="jf_percentual" class="m-percent" type="text" value="'+(j.percentual!==undefined?j.percentual:'')+'" placeholder="ex.: 2.5"></div>'+
+      '<div class="campo"><label>Periodicidade *</label>'+sel('periodicidade', j.periodicidade||'mensal', NOMES_PERIODICIDADE)+'</div>'+
+      '<div class="campo"><label>Método de cálculo *</label>'+sel('metodo_calculo', j.metodo_calculo||'price', NOMES_METODO)+'</div>'+
+    '</div>'+
+    '<div class="linha-form tres">'+
+      '<div class="campo"><label>Multa por atraso (%)</label><input id="jf_multa_atraso" class="m-percent" type="text" value="'+(j.multa_atraso!==undefined?j.multa_atraso:'2')+'"></div>'+
+      '<div class="campo"><label>Juros de mora (% ao dia)</label><input id="jf_juros_mora_dia" class="m-percent" type="text" value="'+(j.juros_mora_dia!==undefined?j.juros_mora_dia:'0.033')+'"></div>'+
+      '<div class="campo"><label>Descontos permitidos (%)</label><input id="jf_descontos_permitidos" class="m-percent" type="text" value="'+(j.descontos_permitidos!==undefined?j.descontos_permitidos:'10')+'"></div>'+
+    '</div>'+
+    '<div class="linha-form tres">'+
+      '<div class="campo"><label>Validade</label><input id="jf_validade" type="date" value="'+esc(j.validade||'')+'"></div>'+
+      '<div class="campo"><label>Situação</label>'+sel('situacao', j.situacao||'ativo', {ativo:'Ativa', inativo:'Inativa'})+'</div>'+
+    '</div>',
+    { largura:'largo', icone:'percent', rodape:
+      '<button type="button" class="btn btn-suave" id="jfCancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-primario" id="jfSalvar"><i data-lucide="save"></i> Salvar modalidade</button>' });
+  document.getElementById('jfCancelar').onclick = fecharModal;
+  document.getElementById('jfSalvar').onclick = async (e)=>{
+    const btn = e.currentTarget;
+    const g = (c)=>document.getElementById('jf_'+c).value.trim();
+    if(!g('nome')){ toast('Informe o nome.', 'aviso'); return; }
+    btn.classList.add('botao-espere');
+    try{
+      const d2 = await api('salvarJuros', { juros: {
+        id: j.id || '', nome: g('nome'), descricao: g('descricao'),
+        percentual: parseFloat(String(g('percentual')).replace(',','.')) || 0,
+        periodicidade: g('periodicidade'), metodo_calculo: g('metodo_calculo'),
+        multa_atraso: parseFloat(String(g('multa_atraso')).replace(',','.')) || 0,
+        juros_mora_dia: parseFloat(String(g('juros_mora_dia')).replace(',','.')) || 0,
+        descontos_permitidos: parseFloat(String(g('descontos_permitidos')).replace(',','.')) || 0,
+        validade: g('validade'), situacao: g('situacao')
+      }, justificativa: 'Configuração de modalidade de juros' });
+      toast(d2.mensagem, 'sucesso');
+      fecharModal();
+      renderView('juros', true);
+    }catch(err){ toast(err.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); }
+  };
+}
+
+/* ==========================================================================
+   VISTA: SIMULADOR
+   ========================================================================== */
+async function renderSimulador(el){
+  const [clientes, juros] = await Promise.all([clientesParaSelecao(), jurosParaSelecao()]);
+  el.innerHTML =
+    '<div class="grade-graficos" style="grid-template-columns:minmax(320px,1fr) 1.4fr">'+
+      '<div class="painel"><h4><i data-lucide="calculator"></i>Parâmetros da simulação</h4>'+
+        '<div class="campo"><label>Cliente (opcional)</label><select id="smCliente"><option value="">— apenas simulação —</option>'+
+          clientes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.nome)+'</option>').join('')+'</select></div>'+
+        '<div class="campo"><label>Modalidade de juros</label><select id="smTaxa"><option value="">Personalizado (informar taxa)</option>'+
+          juros.map(j=>'<option value="'+esc(j.id)+'">'+esc(j.nome)+' — '+fmtPct(j.percentual)+' '+esc(NOMES_PERIODICIDADE[j.periodicidade]||j.periodicidade)+' ('+esc(NOMES_METODO[j.metodo_calculo]||j.metodo_calculo)+')</option>').join('')+'</select></div>'+
+        '<div id="smPersonalizado" class="oculto"><div class="linha-form tres">'+
+          '<div class="campo"><label>Taxa (%) por período</label><input id="smPercentual" class="m-percent" type="text"></div>'+
+          '<div class="campo"><label>Método</label><select id="smMetodo">'+Object.keys(NOMES_METODO).map(k=>'<option value="'+k+'">'+NOMES_METODO[k]+'</option>').join('')+'</select></div>'+
+          '<div class="campo"><label>Periodicidade</label><select id="smPeriodoTaxa">'+Object.keys(NOMES_PERIODICIDADE).map(k=>'<option value="'+k+'">'+NOMES_PERIODICIDADE[k]+'</option>').join('')+'</select></div>'+
+        '</div></div>'+
+        '<div class="linha-form tres">'+
+          '<div class="campo"><label>Valor solicitado *</label><input id="smValor" class="m-moeda" type="text" placeholder="R$ 10.000,00"></div>'+
+          '<div class="campo"><label>Parcelas *</label><input id="smParcelas" type="number" min="1" max="360" value="12"></div>'+
+          '<div class="campo"><label>Periodicidade de cobrança</label><select id="smPeriodicidade">'+Object.keys(NOMES_PERIODICIDADE).map(k=>'<option value="'+k+'"'+(k==='mensal'?' selected':'')+'>'+NOMES_PERIODICIDADE[k]+'</option>').join('')+'</select></div>'+
+        '</div>'+
+        '<div class="linha-form tres">'+
+          '<div class="campo"><label>1º vencimento</label><input id="smPrimeira" type="date" value="'+hojeInput()+'"></div>'+
+          '<div class="campo"><label>Encargos adicionais (%)</label><input id="smEncargos" class="m-percent" type="text" value="0"></div>'+
+          '<div class="campo"><label>Valor a liberar (CET)</label><input id="smLiberar" class="m-moeda" type="text" placeholder="igual ao solicitado"></div>'+
+        '</div>'+
+        '<div class="linha-form tres">'+
+          '<div class="campo"><label>Multa atraso (%)</label><input id="smMulta" class="m-percent" type="text" value="2"></div>'+
+          '<div class="campo"><label>Mora (% ao dia)</label><input id="smMora" class="m-percent" type="text" value="0.033"></div>'+
+        '</div>'+
+        '<button class="btn btn-primario btn-bloco" id="smSimular"><i data-lucide="play"></i> Simular</button>'+
+      '</div>'+
+      '<div class="painel"><h4><i data-lucide="file-chart-column"></i>Resultado da simulação</h4>'+
+        '<div id="smResultado"><div class="vazia-tabela">Preencha os parâmetros e clique em <b>Simular</b>.<br>O cálculo é executado no backend (motor financeiro centralizado) e a simulação fica registrada em auditoria.</div></div>'+
+      '</div>'+
+    '</div>';
+  const taxaSel = document.getElementById('smTaxa');
+  taxaSel.addEventListener('change', ()=>{
+    const custom = !taxaSel.value;
+    document.getElementById('smPersonalizado').classList.toggle('oculto', !custom);
+    const j = juros.find(x=>x.id === taxaSel.value);
+    if(j){
+      document.getElementById('smPeriodicidade').value = j.periodicidade;
+      document.getElementById('smMulta').value = j.multa_atraso;
+      document.getElementById('smMora').value = j.juros_mora_dia;
+    }
+  });
+  document.getElementById('smSimular').onclick = async ()=>{
+    const btn = document.getElementById('smSimular');
+    btn.classList.add('botao-espere');
+    try{
+      const resultado = await api('simular', {
+        cliente_id: document.getElementById('smCliente').value,
+        parametros: {
+          taxa_id: taxaSel.value,
+          valor: parseValor(document.getElementById('smValor').value),
+          valor_liberado: parseValor(document.getElementById('smLiberar').value) || parseValor(document.getElementById('smValor').value),
+          percentual: parseFloat(String(document.getElementById('smPercentual').value||'0').replace(',','.')) || 0,
+          metodo: document.getElementById('smMetodo').value,
+          periodicidade: document.getElementById('smPeriodicidade').value,
+          parcelas: parseInt(document.getElementById('smParcelas').value, 10) || 0,
+          data_primeira: document.getElementById('smPrimeira').value,
+          encargos: parseFloat(String(document.getElementById('smEncargos').value||'0').replace(',','.')) || 0,
+          multa: parseFloat(String(document.getElementById('smMulta').value||'0').replace(',','.')) || 0,
+          juros_mora_dia: parseFloat(String(document.getElementById('smMora').value||'0').replace(',','.')) || 0
+        }
+      });
+      const c = resultado;
+      document.getElementById('smResultado').innerHTML =
+        '<div class="grade-cards" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'+
+          cardHTML('1ª parcela', fmtBRL(c.valor_primeira), 'calendar-days', 'borda-dourada', 'moeda')+
+          cardHTML('Última parcela', fmtBRL(c.valor_ultima), 'calendar-check', '', 'moeda')+
+          cardHTML('Juros totais', fmtBRL(c.juros_totais), 'percent', '', 'moeda')+
+          cardHTML('Encargos', fmtBRL(c.encargos_totais), 'plus', '', 'moeda')+
+          cardHTML('Total do contrato', fmtBRL(c.total_geral), 'banknote', 'borda-verde', 'moeda')+
+          cardHTML('CET mensal', fmtPct(c.cet_mensal), 'trending-up', 'borda-azul')+
+          cardHTML('CET anual', fmtPct(c.cet_anual), 'trending-up', 'borda-azul')+
+        '</div>'+
+        '<div class="mt-2">'+tabelaHTML([
+          {t:'Nº',k:'numero'},{t:'Vencimento',k:'vencimento',m:'data'},{t:'Principal',k:'principal',m:'moeda',num:true},
+          {t:'Juros',k:'juros',m:'moeda',num:true},{t:'Encargos',k:'encargos',m:'moeda',num:true},{t:'Parcela',k:'valor_total',m:'moeda',num:true}
+        ], c.parcelas, { contagem:true, vazia:'Sem cronograma.' })+'</div>';
+      atualizarIcones();
+      toast('Simulação concluída e registrada.', 'sucesso');
+    }catch(e){ toast(e.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); }
+  };
+}
+
+/* ==========================================================================
+   VISTA: SOLICITAÇÕES (ADMIN)
+   ========================================================================== */
+async function renderSolicitacoes(el){
+  el.innerHTML =
+    '<div class="barra-ferramentas">'+
+      '<div class="campo"><label>Situação</label><select id="solStatus"><option value="">Todas</option>'+
+        Object.keys(MAPA_STATUS_SOLICITACAO).map(s=>'<option value="'+s+'">'+MAPA_STATUS_SOLICITACAO[s][1]+'</option>').join('')+'</select></div>'+
+      '<div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-primario" id="solBuscar"><i data-lucide="search"></i> Filtrar</button></div>'+
+    '</div>'+
+    '<div id="solTabela"></div>';
+  const buscar = async ()=>{
+    const d = await api('listarSolicitacoes', { status: document.getElementById('solStatus').value });
+    document.getElementById('solTabela').innerHTML =
+      tabelaHTML([
+        { t:'ID', k:'id' }, { t:'Cliente', k:'cliente_nome' }, { t:'Data', k:'criado_em', m:'datahora' },
+        { t:'Valor desejado', k:'valor_desejado', m:'moeda', num:true },
+        { t:'Condição pedida', f:r=>r.qtd_parcelas+'× '+esc(NOMES_PERIODICIDADE[r.periodicidade]||r.periodicidade) },
+        { t:'Finalidade', k:'finalidade' }, { t:'Situação', k:'status', f:r=>badge(r.status, MAPA_STATUS_SOLICITACAO) }
+      ], d.lista, { contagem:true, acoes:(r)=>{
+        const podeAnalisar = ['solicitado','em_analise','aguardando_documentos'].includes(r.status);
+        return botaoAcao('eye','Detalhes','texto-verde','detalheSolicitacao(\''+r.id+'\')')+
+          (podeAnalisar ? botaoAcao('search','Mudar fase','','mudarFaseSolicitacao(\''+r.id+'\')')+
+            botaoAcao('check','Aprovar','texto-verde','aprovarSolicitacaoUI(\''+r.id+'\')')+
+            botaoAcao('x','Recusar','texto-vermelho','recusarSolicitacaoUI(\''+r.id+'\')') : '');
+      }});
+    atualizarIcones();
+  };
+  document.getElementById('solBuscar').onclick = buscar;
+  document.getElementById('solStatus').addEventListener('change', buscar);
+  await buscar();
+}
+async function detalheSolicitacao(id){
+  const d = await api('listarSolicitacoes', {});
+  const s = d.lista.find(x=>x.id === id);
+  if(!s){ toast('Solicitação não encontrada.', 'erro'); return; }
+  const item = (r, v)=>'<div class="item"><small>'+r+'</small><span>'+v+'</span></div>';
+  abrirModal('Solicitação '+esc(id),
+    '<div class="grade-info">'+item('Cliente', esc(s.cliente_nome)+ ' ('+esc(s.cliente_id)+')')+
+      item('Valor desejado', fmtBRL(s.valor_desejado))+item('Condição', s.qtd_parcelas+'× '+esc(NOMES_PERIODICIDADE[s.periodicidade]||s.periodicidade))+
+      item('Finalidade', esc(s.finalidade||'—'))+item('Situação', badge(s.status, MAPA_STATUS_SOLICITACAO))+
+      item('Observações', esc(s.observacoes||'—'))+item('Justificativa da análise', esc(s.justificativa||'—'))+
+      item('Analisada por', esc(s.analisado_por||'—'))+item('Empréstimo gerado', esc(s.emprestimo_id||'—'))+
+      item('Simulação estimada', s.simulacao ? fmtBRL(s.simulacao.valor_parcela)+' /parcela · CET '+fmtPct(s.simulacao.cet_anual||0) : '—')+
+    '</div>', { largura:'largo', icone:'inbox' });
+}
+async function mudarFaseSolicitacao(id){
+  abrirModal('Mudar fase da solicitação '+esc(id),
+    '<div class="campo"><label>Nova fase</label><select id="mfStatus"><option value="em_analise">Em análise</option>'+
+      '<option value="aguardando_documentos">Aguardando documentos</option><option value="solicitado">Voltar para solicitado</option></select></div>'+
+    '<div class="campo"><label>Observação ao cliente (opcional)</label><textarea id="mfJust"></textarea></div>',
+    { largura:'estreito', icone:'search', rodape:'<button type="button" class="btn btn-suave" id="mfCancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-primario" id="mfSalvar">Aplicar</button>' });
+  document.getElementById('mfCancelar').onclick = fecharModal;
+  document.getElementById('mfSalvar').onclick = async ()=>{
+    try{
+      const d = await api('mudarStatusSolicitacao', { solicitacao_id: id, status: document.getElementById('mfStatus').value, justificativa: document.getElementById('mfJust').value.trim() });
+      toast(d.mensagem, 'sucesso'); fecharModal(); renderView('solicitacoes', true);
+    }catch(e){ toast(e.message, 'erro'); }
+  };
+}
+async function recusarSolicitacaoUI(id){
+  const just = await confirmar('Recusar a solicitação '+id+'? O cliente será notificado com a justificativa.', { perigo:true, justificativa:true, titulo:'Recusar solicitação', rotuloOk:'Recusar' });
+  if(!just || typeof just !== 'string') return;
+  try{
+    const d = await api('recusarSolicitacao', { solicitacao_id: id, justificativa: just });
+    toast(d.mensagem, 'sucesso');
+    renderView('solicitacoes', true);
+  }catch(e){ toast(e.message, 'erro'); }
+}
+async function aprovarSolicitacaoUI(id){
+  const [clientes, juros] = await Promise.all([clientesParaSelecao(), jurosParaSelecao()]);
+  const d = await api('listarSolicitacoes', {});
+  const s = d.lista.find(x=>x.id === id);
+  if(!s){ toast('Solicitação não encontrada.', 'erro'); return; }
+  abrirModal('Aprovar solicitação — '+esc(s.cliente_nome),
+    '<p class="texto-cinza" style="font-size:.86rem">Pedido original: <b>'+fmtBRL(s.valor_desejado)+'</b> em '+s.qtd_parcelas+'× '+esc(NOMES_PERIODICIDADE[s.periodicidade]||s.periodicidade)+'. Ajuste as condições finais abaixo e simule antes de aprovar.</p>'+
+    '<div class="linha-form tres">'+
+      '<div class="campo"><label>Valor aprovado</label><input id="apValor" class="m-moeda" type="text" value="'+fmtBRL(s.valor_desejado)+'"></div>'+
+      '<div class="campo"><label>Modalidade</label><select id="apTaxa">'+juros.map(j=>'<option value="'+esc(j.id)+'">'+esc(j.nome)+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Parcelas</label><input id="apParcelas" type="number" min="1" value="'+(s.qtd_parcelas||12)+'"></div>'+
+    '</div>'+
+    '<div class="linha-form tres">'+
+      '<div class="campo"><label>Periodicidade</label><select id="apPeriodicidade">'+Object.keys(NOMES_PERIODICIDADE).map(k=>'<option value="'+k+'"'+(k===s.periodicidade?' selected':'')+'>'+NOMES_PERIODICIDADE[k]+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>1º vencimento</label><input id="apPrimeira" type="date" value="'+hojeInput()+'"></div>'+
+      '<div class="campo"><label>Encargos (%)</label><input id="apEncargos" class="m-percent" type="text" value="0"></div>'+
+    '</div>'+
+    '<div class="campo"><label>Observações da aprovação</label><input id="apObs" type="text"></div>'+
+    '<div id="apPreview" class="mt-1"></div>',
+    { largura:'largo', icone:'check-circle', rodape:
+      '<button type="button" class="btn btn-suave" id="apCancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-dourado" id="apSimular"><i data-lucide="calculator"></i> Simular condições</button>'+
+      '<button type="button" class="btn btn-primario" id="apAprovar"><i data-lucide="check"></i> Aprovar e criar empréstimo</button>' });
+  document.getElementById('apCancelar').onclick = fecharModal;
+  const dadosCondicoes = ()=>{
+    return {
+      valor: parseValor(document.getElementById('apValor').value),
+      taxa_id: document.getElementById('apTaxa').value,
+      parcelas: parseInt(document.getElementById('apParcelas').value, 10) || 1,
+      periodicidade: document.getElementById('apPeriodicidade').value,
+      data_primeira: document.getElementById('apPrimeira').value,
+      encargos: parseFloat(String(document.getElementById('apEncargos').value||'0').replace(',','.')) || 0
+    };
+  };
+  document.getElementById('apTaxa').addEventListener('change', ()=>{
+    const j = juros.find(x=>x.id === document.getElementById('apTaxa').value);
+    if(j) document.getElementById('apPeriodicidade').value = j.periodicidade;
+  });
+  document.getElementById('apSimular').onclick = async ()=>{
+    const btn = document.getElementById('apSimular');
+    btn.classList.add('botao-espere');
+    try{
+      const r = await api('simular', { cliente_id: s.cliente_id, parametros: dadosCondicoes() });
+      document.getElementById('apPreview').innerHTML =
+        '<div class="passos-config"><b>Prévia:</b> parcela '+fmtBRL(r.valor_primeira)+(r.metodo==='sac'?' (decrescente)':'')+
+        ' · juros totais '+fmtBRL(r.juros_totais)+' · total '+fmtBRL(r.total_geral)+' · CET anual '+fmtPct(r.cet_anual)+' · '+r.parcelas.length+' parcela(s)</div>';
+    }catch(e){ toast(e.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); }
+  };
+  document.getElementById('apAprovar').onclick = async (e)=>{
+    const btn = e.currentTarget;
+    btn.classList.add('botao-espere');
+    try{
+      const d2 = await api('aprovarSolicitacao', { solicitacao_id: id, condicoes: dadosCondicoes(), observacoes: document.getElementById('apObs').value.trim() });
+      toast(d2.mensagem + ' Parcela inicial: ' + fmtBRL(d2.calculo.valor_primeira), 'sucesso');
+      fecharModal();
+      renderView('solicitacoes', true);
+    }catch(err){ toast(err.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); }
+  };
+}
+</script>
+
+<script>
+/* ==========================================================================
+   VISTA: EMPRÉSTIMOS (ADMIN)
+   ========================================================================== */
+async function renderEmprestimos(el){
+  el.innerHTML =
+    '<div class="barra-ferramentas">'+
+      '<div class="campo"><label>Situação</label><select id="empStatus"><option value="">Todas</option>'+
+        Object.keys(MAPA_STATUS_EMPRESTIMO).map(s=>'<option value="'+s+'">'+MAPA_STATUS_EMPRESTIMO[s][1]+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Buscar</label><input id="empBusca" type="text" placeholder="ID ou cliente"></div>'+
+      '<div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-primario" id="empBuscar"><i data-lucide="search"></i> Filtrar</button></div>'+
+    '</div>'+
+    '<div id="empTabela"></div>';
+  const buscar = async ()=>{
+    const d = await api('listarEmprestimos', { status: document.getElementById('empStatus').value, busca: document.getElementById('empBusca').value.trim() });
+    document.getElementById('empTabela').innerHTML =
+      tabelaHTML([
+        { t:'ID', k:'id' }, { t:'Cliente', k:'cliente_nome' }, { t:'Data', k:'data_solicitacao', m:'data' },
+        { t:'Aprovado', k:'valor_aprovado', m:'moeda', num:true },
+        { t:'Taxa', f:r=>fmtPct(r.percentual)+' '+esc(NOMES_PERIODICIDADE[r.periodicidade]||r.periodicidade) },
+        { t:'Parcelas', k:'qtd_parcelas' }, { t:'Valor parcela', k:'valor_parcela', m:'moeda', num:true },
+        { t:'Total', k:'total_contratado', m:'moeda', num:true },
+        { t:'Situação', k:'status', f:r=>badge(r.status, MAPA_STATUS_EMPRESTIMO) }
+      ], d.lista, { contagem:true, acoes:(r)=>botaoAcao('eye','Abrir','texto-verde','abrirEmprestimo(\''+r.id+'\')') });
+    atualizarIcones();
+  };
+  document.getElementById('empBuscar').onclick = buscar;
+  document.getElementById('empStatus').addEventListener('change', buscar);
+  document.getElementById('empBusca').addEventListener('keydown', e=>{ if(e.key==='Enter') buscar(); });
+  await buscar();
+}
+async function abrirEmprestimo(id){
+  carregando(true, 'Carregando contrato…');
+  let d;
+  try{ d = await api('obterEmprestimo', { emprestimo_id: id }); }
+  finally{ carregando(false); }
+  const e = d.emprestimo;
+  const item = (r, v)=>'<div class="item"><small>'+r+'</small><span>'+v+'</span></div>';
+  const acoesRodape = [];
+  const st = e.status;
+  if(['aprovado','aguardando_contrato'].includes(st))
+    acoesRodape.push('<button type="button" class="btn btn-primario" id="empFormalizar"><i data-lucide="file-signature"></i> Formalizar (gera contrato)</button>');
+  if(st === 'formalizado')
+    acoesRodape.push('<button type="button" class="btn btn-primario" id="empLiberar"><i data-lucide="unlock"></i> Liberar crédito (gera parcelas)</button>');
+  if(['aprovado','aguardando_contrato','formalizado'].includes(st))
+    acoesRodape.push('<button type="button" class="btn btn-dourado" id="empContrato"><i data-lucide="file-text"></i> Gerar contrato</button>');
+  if(['solicitado','em_analise','aguardando_documentos','aprovado','aguardando_contrato'].includes(st))
+    acoesRodape.push('<button type="button" class="btn btn-suave" id="empStatus"><i data-lucide="repeat"></i> Mudar status</button>');
+  if(['aprovado','aguardando_contrato','formalizado','em_analise','aguardando_documentos'].includes(st))
+    acoesRodape.push('<button type="button" class="btn btn-perigo" id="empCancelar"><i data-lucide="x"></i> Cancelar</button>');
+  abrirModal('Empréstimo '+esc(e.id),
+    '<div class="grade-info">'+
+      item('Cliente', esc(e.cliente_nome)+' ('+esc(e.cliente_id)+')')+
+      item('Situação', badge(e.status, MAPA_STATUS_EMPRESTIMO))+
+      item('Valor aprovado', fmtBRL(e.valor_aprovado))+
+      item('Valor liberado', fmtBRL(e.valor_liberado))+
+      item('Taxa', fmtPct(e.percentual)+' '+esc(NOMES_PERIODICIDADE[e.periodicidade]||e.periodicidade)+' · '+esc(NOMES_METODO[e.metodo_calculo]||e.metodo_calculo))+
+      item('Parcelas', e.qtd_parcelas+'× '+fmtBRL(e.valor_parcela))+
+      item('Juros totais', fmtBRL(e.juros_totais))+
+      item('Total contratado', fmtBRL(e.total_contratado))+
+      item('CET anual', fmtPct(e.cet_anual))+
+      item('Multa / mora', fmtPct(e.multa)+' · '+fmtPct(e.juros_mora_dia)+'/dia')+
+      item('Aprovação', fmtData(e.data_aprovacao))+
+      item('Formalização', fmtData(e.data_formalizacao))+
+      item('Liberação', fmtData(e.data_liberacao))+
+      item('Saldo devedor', fmtBRL(d.saldo_devedor))+
+      item('Observações', esc(e.observacoes || '—'))+
+    '</div>'+
+    '<div class="subtitulo-bloco"><i data-lucide="calendar-days"></i>Cronograma de parcelas</div>'+
+    tabelaHTML([
+      { t:'Nº', k:'numero' }, { t:'Vencimento', k:'data_vencimento', m:'data' },
+      { t:'Principal', k:'valor_principal', m:'moeda', num:true }, { t:'Juros', k:'valor_juros', m:'moeda', num:true },
+      { t:'Encargos', k:'encargos', m:'moeda', num:true }, { t:'Parcela', k:'valor_total', m:'moeda', num:true },
+      { t:'Recebido', k:'valor_recebido', m:'moeda', num:true }, { t:'Saldo', k:'saldo_restante', m:'moeda', num:true },
+      { t:'Situação', k:'status', f:r=>badge(r.status, MAPA_STATUS_PARCELA) }
+    ], d.parcelas, { vazia:'Parcelas serão geradas na liberação do crédito.' })+
+    '<div class="subtitulo-bloco"><i data-lucide="wallet"></i>Pagamentos</div>'+
+    tabelaHTML([{t:'ID',k:'id'},{t:'Data',k:'data_pagamento',m:'data'},{t:'Valor',k:'valor',m:'moeda',num:true},
+      {t:'Forma',k:'forma',f:r=>esc(fmtForma(r.forma))},{t:'Estornado',f:r=>r.estornado?'<span class="texto-vermelho">Sim</span>':'Não'},
+      {t:'Por',k:'registrado_por'}], d.pagamentos, { vazia:'Sem pagamentos.' })+
+    '<div class="subtitulo-bloco"><i data-lucide="file-text"></i>Contratos e documentos</div>'+
+    tabelaHTML([{t:'Número',k:'numero'},{t:'Tipo',k:'tipo'},{t:'Gerado em',k:'data_geracao',m:'datahora'},
+      {t:'Arquivo',f:r=>'<a href="'+esc(r.download_url)+'" target="_blank" rel="noopener"><i data-lucide="download"></i> Baixar PDF</a>'}],
+      d.contratos, { vazia:'Nenhum documento gerado.' }),
+    { largura:'largo', icone:'landmark', rodape: acoesRodape.join('') });
+  if(document.getElementById('empFormalizar')) document.getElementById('empFormalizar').onclick = async ()=>{
+    const ok = await confirmar('Formalizar o empréstimo '+id+'? O contrato em PDF será gerado e o cliente notificado.', { rotuloOk:'Formalizar' });
+    if(!ok) return;
+    try{ const r = await api('formalizarEmprestimo', { emprestimo_id: id, justificativa:'' }); toast(r.mensagem, 'sucesso'); fecharModal(); renderView('emprestimos', true); }
+    catch(e2){ toast(e2.message, 'erro'); }
+  };
+  if(document.getElementById('empLiberar')) document.getElementById('empLiberar').onclick = async ()=>{
+    abrirModal('Liberar crédito — '+esc(id),
+      '<p class="texto-cinza" style="font-size:.88rem">A liberação gera definitivamente as '+e.qtd_parcelas+' parcelas do cronograma. Esta ação não pode ser desfeita.</p>'+
+      '<div class="campo"><label>Data do 1º vencimento</label><input type="date" id="lbData" value="'+hojeInput()+'"></div>',
+      { largura:'estreito', icone:'unlock', rodape:'<button type="button" class="btn btn-suave" id="lbCancelar">Cancelar</button>'+
+        '<button type="button" class="btn btn-primario" id="lbConfirmar"><i data-lucide="unlock"></i> Liberar e gerar parcelas</button>' });
+    document.getElementById('lbCancelar').onclick = fecharModal;
+    document.getElementById('lbConfirmar').onclick = async ()=>{
+      try{
+        const r = await api('liberarEmprestimo', { emprestimo_id: id, data_primeira: document.getElementById('lbData').value });
+        toast(r.mensagem, 'sucesso'); fecharModal(); fecharModal();
+        renderView('emprestimos', true);
+      }catch(e2){ toast(e2.message, 'erro'); }
+    };
+  };
+  if(document.getElementById('empContrato')) document.getElementById('empContrato').onclick = async ()=>{
+    try{ const r = await api('gerarContrato', { emprestimo_id: id }); toast(r.mensagem, 'sucesso'); baixarUrl(r.download_url); fecharModal(); }
+    catch(e2){ toast(e2.message, 'erro'); }
+  };
+  if(document.getElementById('empStatus')) document.getElementById('empStatus').onclick = ()=>{
+    abrirModal('Mudar status — '+esc(id),
+      '<div class="campo"><label>Novo status</label><select id="msNovo">'+
+        ['solicitado','em_analise','aguardando_documentos','aprovado','aguardando_contrato'].map(s=>'<option value="'+s+'"'+(s===st?' selected':'')+'>'+MAPA_STATUS_EMPRESTIMO[s][1]+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Justificativa</label><input id="msJust" type="text"></div>',
+      { largura:'estreito', icone:'repeat', rodape:'<button type="button" class="btn btn-suave" id="msCancelar">Cancelar</button>'+
+        '<button type="button" class="btn btn-primario" id="msSalvar">Aplicar</button>' });
+    document.getElementById('msCancelar').onclick = fecharModal;
+    document.getElementById('msSalvar').onclick = async ()=>{
+      try{
+        const r = await api('mudarStatusEmprestimo', { emprestimo_id: id, status: document.getElementById('msNovo').value, justificativa: document.getElementById('msJust').value.trim() });
+        toast(r.mensagem, 'sucesso'); fecharModal(); fecharModal(); renderView('emprestimos', true);
+      }catch(e2){ toast(e2.message, 'erro'); }
+    };
+  };
+  if(document.getElementById('empCancelar')) document.getElementById('empCancelar').onclick = async ()=>{
+    const just = await confirmar('Cancelar o empréstimo '+id+'?', { perigo:true, justificativa:true, titulo:'Cancelar empréstimo', rotuloOk:'Cancelar contrato' });
+    if(!just || typeof just !== 'string') return;
+    try{ const r = await api('cancelarEmprestimo', { emprestimo_id: id, justificativa: just }); toast(r.mensagem, 'sucesso'); fecharModal(); renderView('emprestimos', true); }
+    catch(e2){ toast(e2.message, 'erro'); }
+  };
+}
+
+/* ==========================================================================
+   VISTA: PARCELAS (ADMIN)
+   ========================================================================== */
+async function renderParcelas(el){
+  const clientes = await clientesParaSelecao();
+  el.innerHTML =
+    '<div class="barra-ferramentas">'+
+      '<div class="campo"><label>Cliente</label><select id="pcCliente"><option value="">Todos</option>'+
+        clientes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.nome)+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Situação</label><select id="pcStatus"><option value="">Todas</option>'+
+        Object.keys(MAPA_STATUS_PARCELA).map(s=>'<option value="'+s+'">'+MAPA_STATUS_PARCELA[s][1]+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Vencimento de</label><input type="date" id="pcDe"></div>'+
+      '<div class="campo"><label>até</label><input type="date" id="pcAte"></div>'+
+      '<div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-primario" id="pcBuscar"><i data-lucide="search"></i> Filtrar</button></div>'+
+    '</div>'+
+    '<div id="pcTabela"></div>';
+  const buscar = async ()=>{
+    const d = await api('listarParcelas', {
+      cliente_id: document.getElementById('pcCliente').value,
+      status: document.getElementById('pcStatus').value,
+      vencimento_de: document.getElementById('pcDe').value,
+      vencimento_ate: document.getElementById('pcAte').value
+    });
+    document.getElementById('pcTabela').innerHTML =
+      tabelaHTML([
+        { t:'Parcela', k:'id' }, { t:'Contrato', k:'emprestimo_id' }, { t:'Cliente', k:'cliente_nome' },
+        { t:'Nº', k:'numero' }, { t:'Vencimento', k:'data_vencimento', m:'data' },
+        { t:'Valor', k:'valor_total', m:'moeda', num:true }, { t:'Encargos', k:'encargos_atraso', m:'moeda', num:true },
+        { t:'Recebido', k:'valor_recebido', m:'moeda', num:true }, { t:'Saldo', k:'saldo_restante', m:'moeda', num:true },
+        { t:'Situação', k:'status', f:r=>badge(r.status, MAPA_STATUS_PARCELA) }
+      ], d.lista, { contagem:true, acoes:(r)=>{
+        const aberta = ['a_vencer','pendente','vencida','parcial'].includes(r.status);
+        return (aberta ? botaoAcao('wallet','Registrar pagamento','texto-verde','abrirPagamentoParcela(\''+r.id+'\')')+
+          botaoAcao('badge-percent','Conceder desconto','texto-dourado','abrirDescontoParcela(\''+r.id+'\')') : '')+
+          botaoAcao('paperclip','Anexar comprovante','','abrirAnexoParcela(\''+r.id+'\')');
+      }});
+    atualizarIcones();
+  };
+  document.getElementById('pcBuscar').onclick = buscar;
+  ['pcCliente','pcStatus','pcDe','pcAte'].forEach(id=>document.getElementById(id).addEventListener('change', buscar));
+  await buscar();
+}
+function lerArquivoBase64(input){
+  return new Promise((resolve, reject)=>{
+    const f = input.files && input.files[0];
+    if(!f){ resolve(null); return; }
+    const fr = new FileReader();
+    fr.onload = ()=>resolve({ nome: f.name, mime: f.type || 'application/octet-stream', base64: fr.result });
+    fr.onerror = reject;
+    fr.readAsDataURL(f);
+  });
+}
+async function abrirPagamentoParcela(parcelaId){
+  const d = await api('listarParcelas', {});
+  const p = d.lista.find(x=>x.id === parcelaId);
+  if(!p){ toast('Parcela não encontrada.', 'erro'); return; }
+  abrirModal('Registrar pagamento — '+esc(p.id),
+    '<div class="passos-config">Parcela '+p.numero+' de '+esc(p.emprestimo_id)+' · '+esc(p.cliente_nome)+' · saldo devido <b>'+fmtBRL(p.saldo_restante)+'</b>'+(p.encargos_atraso?' (inclui encargos de atraso calculados no backend)':'')+'</div>'+
+    '<div class="linha-form tres">'+
+      '<div class="campo"><label>Valor recebido *</label><input id="pgValor" class="m-moeda" type="text" value="'+(p.saldo_restante?fmtBRL(p.saldo_restante):'')+'"></div>'+
+      '<div class="campo"><label>Data do recebimento *</label><input id="pgData" type="date" value="'+hojeInput()+'"></div>'+
+      '<div class="campo"><label>Forma *</label><select id="pgForma"><option value="pix">PIX</option><option value="dinheiro">Dinheiro</option>'+
+        '<option value="transferencia">Transferência</option><option value="outro">Outro</option></select></div>'+
+    '</div>'+
+    '<div class="linha-form">'+
+      '<div class="campo"><label>Referência / comprovante</label><input id="pgRef" type="text" placeholder="Nº do comprovante, banco…"></div>'+
+      '<div class="campo"><label>Observação</label><input id="pgObs" type="text"></div>'+
+    '</div>',
+    { largura:'largo', icone:'wallet', rodape:'<button type="button" class="btn btn-suave" id="pgCancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-primario" id="pgSalvar"><i data-lucide="check"></i> Registrar baixa</button>' });
+  document.getElementById('pgCancelar').onclick = fecharModal;
+  document.getElementById('pgSalvar').onclick = async (e)=>{
+    const btn = e.currentTarget;
+    btn.classList.add('botao-espere');
+    try{
+      const r = await api('registrarPagamento', {
+        parcela_id: parcelaId,
+        valor: parseValor(document.getElementById('pgValor').value),
+        data_pagamento: document.getElementById('pgData').value,
+        forma: document.getElementById('pgForma').value,
+        referencia: document.getElementById('pgRef').value.trim(),
+        observacao: document.getElementById('pgObs').value.trim()
+      });
+      toast(r.mensagem, 'sucesso');
+      fecharModal();
+      renderView('parcelas', true);
+    }catch(err){ toast(err.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); }
+  };
+}
+async function abrirDescontoParcela(parcelaId){
+  abrirModal('Conceder desconto — '+esc(parcelaId),
+    '<div class="campo"><label>Valor do desconto *</label><input id="dcValor" class="m-moeda" type="text"></div>'+
+    '<div class="campo"><label>Justificativa *</label><textarea id="dcJust"></textarea></div>'+
+    '<p class="texto-cinza" style="font-size:.8rem">O desconto é limitado pela configuração "desconto_maximo_parcela" e fica registrado na auditoria.</p>',
+    { largura:'estreito', icone:'badge-percent', rodape:'<button type="button" class="btn btn-suave" id="dcCancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-dourado" id="dcSalvar">Aplicar desconto</button>' });
+  document.getElementById('dcCancelar').onclick = fecharModal;
+  document.getElementById('dcSalvar').onclick = async ()=>{
+    try{
+      const r = await api('registrarDesconto', { parcela_id: parcelaId, valor: parseValor(document.getElementById('dcValor').value), justificativa: document.getElementById('dcJust').value.trim() });
+      toast(r.mensagem, 'sucesso'); fecharModal(); renderView('parcelas', true);
+    }catch(e){ toast(e.message, 'erro'); }
+  };
+}
+async function abrirAnexoParcela(parcelaId){
+  abrirModal('Anexar comprovante — '+esc(parcelaId),
+    '<div class="campo"><label>Arquivo (até 10 MB)</label><input id="anArquivo" type="file"></div>',
+    { largura:'estreito', icone:'paperclip', rodape:'<button type="button" class="btn btn-suave" id="anCancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-primario" id="anSalvar"><i data-lucide="upload"></i> Enviar ao Drive</button>' });
+  document.getElementById('anCancelar').onclick = fecharModal;
+  document.getElementById('anSalvar').onclick = async ()=>{
+    const arq = await lerArquivoBase64(document.getElementById('anArquivo'));
+    if(!arq){ toast('Selecione um arquivo.', 'aviso'); return; }
+    try{
+      const d = await api('listarParcelas', {});
+      const p = d.lista.find(x=>x.id === parcelaId);
+      const r = await api('salvarAnexo', { entidade:'parcela', entidade_id: parcelaId, cliente_id: p ? p.cliente_id : '',
+        nome: arq.nome, mime: arq.mime, base64: arq.base64 });
+      toast(r.mensagem, 'sucesso'); fecharModal();
+    }catch(e){ toast(e.message, 'erro'); }
+  };
+}
+
+/* ==========================================================================
+   VISTA: PAGAMENTOS (ADMIN)
+   ========================================================================== */
+async function renderPagamentos(el){
+  const clientes = await clientesParaSelecao();
+  el.innerHTML =
+    '<div class="barra-ferramentas">'+
+      '<div class="campo"><label>Cliente</label><select id="pgCli"><option value="">Todos</option>'+
+        clientes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.nome)+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Data de</label><input type="date" id="pgDe"></div>'+
+      '<div class="campo"><label>até</label><input type="date" id="pgAte"></div>'+
+      '<div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-primario" id="pgBuscar"><i data-lucide="search"></i> Filtrar</button></div>'+
+    '</div>'+
+    '<div id="pgTabela"></div>';
+  const buscar = async ()=>{
+    const d = await api('listarPagamentos', { cliente_id: document.getElementById('pgCli').value,
+      data_de: document.getElementById('pgDe').value, data_ate: document.getElementById('pgAte').value });
+    document.getElementById('pgTabela').innerHTML =
+      tabelaHTML([
+        { t:'ID', k:'id' }, { t:'Data', k:'data_pagamento', m:'data' }, { t:'Cliente', k:'cliente_nome' },
+        { t:'Contrato', k:'emprestimo_id' }, { t:'Valor', k:'valor', m:'moeda', num:true },
+        { t:'Forma', k:'forma', f:r=>esc(fmtForma(r.forma)) }, { t:'Referência', k:'referencia' },
+        { t:'Estornado', f:r=>r.estornado?badge('e',{e:['b-vermelho','Estornado']}):badge('n',{n:['b-verde','Válido']}) },
+        { t:'Registrado por', k:'registrado_por' }
+      ], d.lista, { contagem:true, acoes:(r)=>
+        botaoAcao('file-down','Emitir recibo','texto-verde','emitirRecibo(\''+r.id+'\')')+
+        (!r.estornado ? botaoAcao('undo-2','Estornar','texto-vermelho','estornarPagamentoUI(\''+r.id+'\')') : '') });
+    atualizarIcones();
+  };
+  document.getElementById('pgBuscar').onclick = buscar;
+  ['pgCli','pgDe','pgAte'].forEach(id=>document.getElementById(id).addEventListener('change', buscar));
+  await buscar();
+}
+async function emitirRecibo(pagamentoId){
+  try{
+    const r = await api('gerarRecibo', { pagamento_id: pagamentoId });
+    toast(r.mensagem, 'sucesso');
+    baixarUrl(r.download_url, r.nome);
+  }catch(e){ toast(e.message, 'erro'); }
+}
+async function estornarPagamentoUI(pagamentoId){
+  const just = await confirmar('Estornar o pagamento '+pagamentoId+'? O saldo da parcela será restaurado e o movimento ficará registrado.', { perigo:true, justificativa:true, titulo:'Estorno com justificativa', rotuloOk:'Estornar' });
+  if(!just || typeof just !== 'string') return;
+  try{
+    const r = await api('estornarPagamento', { pagamento_id: pagamentoId, justificativa: just });
+    toast(r.mensagem, 'sucesso');
+    renderView('pagamentos', true);
+  }catch(e){ toast(e.message, 'erro'); }
+}
+</script>
+
+<script>
+/* ==========================================================================
+   VISTA: COBRANÇAS
+   ========================================================================== */
+const TIPOS_COBRANCA = { lembrete_vencimento:'Lembrete de vencimento', vencimento_dia:'Vencimento no dia',
+  parcela_atrasada:'Parcela atrasada', saldo_pendente:'Saldo pendente', pagamento_recebido:'Pagamento recebido',
+  quitacao:'Quitação', renegociacao:'Renegociação' };
+
+async function renderCobrancas(el){
+  const [clientes, modelos] = await Promise.all([clientesParaSelecao(), api('listarModelosCobranca')]);
+  el.innerHTML =
+    '<div class="grade-graficos" style="grid-template-columns:minmax(320px,1fr) 1.5fr">'+
+      '<div class="painel"><h4><i data-lucide="megaphone"></i>Enviar cobrança</h4>'+
+        '<div class="campo"><label>Cliente *</label><select id="cbCliente"><option value="">Selecione…</option>'+
+          clientes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.nome)+' — saldo '+fmtBRL(c.saldo_devedor)+'</option>').join('')+'</select></div>'+
+        '<div class="linha-form tres">'+
+          '<div class="campo"><label>Parcela</label><select id="cbParcela"><option value="">— sem parcela específica —</option></select></div>'+
+          '<div class="campo"><label>Tipo</label><select id="cbTipo">'+Object.keys(TIPOS_COBRANCA).map(k=>'<option value="'+k+'">'+TIPOS_COBRANCA[k]+'</option>').join('')+'</select></div>'+
+          '<div class="campo"><label>Canal</label><select id="cbCanal"><option value="whatsapp">WhatsApp</option><option value="email">E-mail</option></select></div>'+
+        '</div>'+
+        '<div class="campo"><label>Modelo de mensagem</label><select id="cbModelo"><option value="">— escrever manualmente —</option>'+
+          modelos.lista.filter(m=>m.situacao==='ativo').map(m=>'<option value="'+esc(m.id)+'">'+esc(m.nome)+'</option>').join('')+'</select></div>'+
+        '<div class="campo"><label>Mensagem (variáveis: [NOME] [VALOR] [PARCELA] [VENCIMENTO] [DIAS_ATRASO] [SALDO_DEVEDOR])</label>'+
+          '<textarea id="cbMensagem"></textarea></div>'+
+        '<div id="cbResultado"></div>'+
+        '<button class="btn btn-primario btn-bloco" id="cbEnviar"><i data-lucide="send"></i> Enviar cobrança</button>'+
+      '</div>'+
+      '<div class="painel"><h4><i data-lucide="history"></i>Histórico de cobranças</h4><div id="cbHistorico"></div>'+
+        '<div class="subtitulo-bloco"><i data-lucide="layout-template"></i>Modelos de mensagem</div>'+
+        '<div id="cbModelos"></div>'+
+      '</div>'+
+    '</div>';
+  const selCliente = document.getElementById('cbCliente');
+  selCliente.addEventListener('change', async ()=>{
+    const parcelaSel = document.getElementById('cbParcela');
+    parcelaSel.innerHTML = '<option value="">— sem parcela específica —</option>';
+    if(!selCliente.value) return;
+    const d = await api('listarParcelas', { cliente_id: selCliente.value });
+    d.lista.forEach(p=>{
+      const opt = document.createElement('option');
+      const sitP = MAPA_STATUS_PARCELA[p.status] ? MAPA_STATUS_PARCELA[p.status][1] : p.status;
+      opt.value = p.id;
+      opt.textContent = '#'+p.numero+' · '+fmtData(p.data_vencimento)+' · '+fmtBRL(p.saldo_restante)+' ('+sitP+')';
+      parcelaSel.appendChild(opt);
+    });
+  });
+  document.getElementById('cbModelo').addEventListener('change', async ()=>{
+    const id = document.getElementById('cbModelo').value;
+    if(!id){ document.getElementById('cbMensagem').value = ''; return; }
+    const m = modelos.lista.find(x=>x.id === id);
+    if(m) document.getElementById('cbMensagem').value = m.mensagem;
+  });
+  document.getElementById('cbEnviar').onclick = async ()=>{
+    const btn = document.getElementById('cbEnviar');
+    if(!selCliente.value){ toast('Selecione o cliente.', 'aviso'); return; }
+    if(!document.getElementById('cbMensagem').value.trim()){ toast('Escreva a mensagem ou selecione um modelo.', 'aviso'); return; }
+    btn.classList.add('botao-espere');
+    try{
+      const r = await api('enviarCobranca', {
+        cliente_id: selCliente.value,
+        parcela_id: document.getElementById('cbParcela').value,
+        tipo: document.getElementById('cbTipo').value,
+        canal: document.getElementById('cbCanal').value,
+        modelo_id: document.getElementById('cbModelo').value,
+        mensagem: document.getElementById('cbMensagem').value.trim()
+      });
+      document.getElementById('cbResultado').innerHTML =
+        r.link ? '<div class="passos-config">Status: '+esc(r.status_envio)+' — '+esc(r.mensagem)+
+          '<br><a class="btn btn-verde btn-suave mt-1" href="'+esc(r.link)+'" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> Abrir conversa com mensagem pré-preenchida</a></div>'
+          : '<div class="passos-config">Status: '+esc(r.status_envio)+' — '+esc(r.mensagem)+'</div>';
+      atualizarIcones();
+      if(r.status_envio === 'erro') toast(r.mensagem, 'erro');
+      else toast('Cobrança registrada ('+r.status_envio+').', 'sucesso');
+      carregarHistorico();
+    }catch(e){ toast(e.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); }
+  };
+  const carregarHistorico = async ()=>{
+    const d = await api('listarCobrancas', { cliente_id: '' });
+    document.getElementById('cbHistorico').innerHTML =
+      tabelaHTML([
+        { t:'ID', k:'id' }, { t:'Cliente', k:'cliente_nome' }, { t:'Canal', k:'canal', f:r=>esc(r.canal==='email'?'E-mail':'WhatsApp') },
+        { t:'Tipo', k:'tipo', f:r=>esc(TIPOS_COBRANCA[r.tipo]||r.tipo) },
+        { t:'Destinatário', k:'destinatario' }, { t:'Quando', f:r=>fmtData(r.data)+' '+fmtDataHora(r.data+' '+r.hora).slice(-5) },
+        { t:'Envio', k:'status_envio', f:r=>badge(r.status_envio, MAPA_STATUS_ENVIO) }, { t:'Por', k:'responsavel' }
+      ], d.lista, { contagem:true });
+    atualizarIcones();
+  };
+  const carregarModelos = async ()=>{
+    const d = await api('listarModelosCobranca');
+    document.getElementById('cbModelos').innerHTML =
+      tabelaHTML([{t:'Nome',k:'nome'},{t:'Tipo',k:'tipo',f:r=>esc(TIPOS_COBRANCA[r.tipo]||r.tipo)},
+        {t:'Canal',k:'canal',f:r=>({ambos:'Ambos',whatsapp:'WhatsApp',email:'E-mail'})[r.canal]||r.canal},
+        {t:'Situação',k:'situacao',f:r=>r.situacao==='ativo'?badge('a',['b-verde','Ativo']):badge('i',['b-cinza','Inativo'])}],
+        d.lista, { acoes:(r)=>botaoAcao('pencil','Editar','','abrirFormModelo(\''+r.id+'\')') })+
+      '<button class="btn btn-dourado mt-1" id="modeloNovo"><i data-lucide="plus"></i> Novo modelo</button>';
+    atualizarIcones();
+    document.getElementById('modeloNovo').onclick = ()=>abrirFormModelo(null);
+  };
+  await carregarHistorico();
+  await carregarModelos();
+}
+async function abrirFormModelo(id){
+  const d = await api('listarModelosCobranca');
+  const m = id ? d.lista.find(x=>x.id === id) : {};
+  abrirModal(id ? 'Editar modelo — '+esc(m.nome) : 'Novo modelo de cobrança',
+    '<div class="linha-form tres">'+
+      '<div class="campo"><label>Nome *</label><input id="moNome" type="text" value="'+esc(m.nome||'')+'"></div>'+
+      '<div class="campo"><label>Tipo</label><select id="moTipo">'+Object.keys(TIPOS_COBRANCA).map(k=>'<option value="'+k+'"'+(m.tipo===k?' selected':'')+'>'+TIPOS_COBRANCA[k]+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Canal</label><select id="moCanal"><option value="ambos"'+(m.canal==='ambos'?' selected':'')+'>Ambos</option>'+
+        '<option value="whatsapp"'+(m.canal==='whatsapp'?' selected':'')+'>WhatsApp</option><option value="email"'+(m.canal==='email'?' selected':'')+'>E-mail</option></select></div>'+
+    '</div>'+
+    '<div class="campo"><label>Mensagem * (variáveis: [NOME] [VALOR] [PARCELA] [VENCIMENTO] [DIAS_ATRASO] [SALDO_DEVEDOR])</label>'+
+      '<textarea id="moMensagem" style="min-height:110px">'+esc(m.mensagem||'')+'</textarea></div>'+
+    '<div class="campo"><label>Situação</label><select id="moSituacao"><option value="ativo"'+(m.situacao!=='inativo'?' selected':'')+'>Ativo</option>'+
+      '<option value="inativo"'+(m.situacao==='inativo'?' selected':'')+'>Inativo</option></select></div>',
+    { largura:'largo', icone:'layout-template', rodape:'<button type="button" class="btn btn-suave" id="moCancelar">Cancelar</button>'+
+      '<button type="button" class="btn btn-primario" id="moSalvar"><i data-lucide="save"></i> Salvar modelo</button>' });
+  document.getElementById('moCancelar').onclick = fecharModal;
+  document.getElementById('moSalvar').onclick = async ()=>{
+    try{
+      const r = await api('salvarModeloCobranca', { modelo: { id: m.id||'', nome: document.getElementById('moNome').value.trim(),
+        tipo: document.getElementById('moTipo').value, canal: document.getElementById('moCanal').value,
+        mensagem: document.getElementById('moMensagem').value.trim(), situacao: document.getElementById('moSituacao').value } });
+      toast(r.mensagem, 'sucesso'); fecharModal(); renderView('cobrancas', true);
+    }catch(e){ toast(e.message, 'erro'); }
+  };
+}
+
+/* ==========================================================================
+   VISTA: CONTRATOS
+   ========================================================================== */
+async function renderContratos(el){
+  el.innerHTML = '<div id="ctrTabela"></div>';
+  const d = await api('listarContratos');
+  document.getElementById('ctrTabela').innerHTML =
+    tabelaHTML([
+      { t:'Número', k:'numero' }, { t:'Tipo', k:'tipo', f:r=>badge(r.tipo, {contrato:['b-azul','Contrato'], renegociacao:['b-dourado','Renegociação']}) },
+      { t:'Cliente', k:'cliente_nome' }, { t:'Contrato ref.', k:'emprestimo_id' },
+      { t:'Gerado em', k:'data_geracao', m:'datahora' }, { t:'Por', k:'gerado_por' }
+    ], d.lista, { contagem:true, acoes:(r)=>
+      '<a class="btn-icone" href="'+esc(r.drive_url)+'" target="_blank" rel="noopener" title="Abrir no Drive"><i data-lucide="external-link"></i></a>'+
+      '<a class="btn-icone texto-verde" href="'+esc(r.download_url)+'" target="_blank" rel="noopener" title="Baixar PDF"><i data-lucide="download"></i></a>' });
+  atualizarIcones();
+}
+
+/* ==========================================================================
+   VISTA: RENEGOCIAÇÕES
+   ========================================================================== */
+async function renderRenegociacoes(el){
+  const [clientes, juros, emprestimos] = await Promise.all([clientesParaSelecao(), jurosParaSelecao(),
+    api('listarEmprestimos', { status: '' })]);
+  const elegiveis = emprestimos.lista.filter(e=>['liberado','em_andamento'].includes(e.status));
+  el.innerHTML =
+    '<div class="barra-ferramentas"><p class="texto-cinza" style="font-size:.86rem;margin:0">A renegociação preserva todo o histórico: as parcelas remanescentes são marcadas como renegociadas e um novo contrato é criado após aprovação.</p>'+
+      '<div class="espaco-flex"></div><div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-dourado" id="renNova"><i data-lucide="refresh-ccw"></i> Nova renegociação</button></div></div>'+
+    '<div id="renTabela"></div>';
+  document.getElementById('renNova').onclick = ()=>{
+    if(!elegiveis.length){ toast('Nenhum empréstimo liberado disponível para renegociar.', 'aviso'); return; }
+    abrirModal('Nova renegociação',
+      '<div class="campo"><label>Empréstimo *</label><select id="rnEmp">'+
+        elegiveis.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.id)+' — '+esc(e.cliente_nome)+' — saldo aprox. '+fmtBRL(e.total_contratado)+'</option>').join('')+'</select></div>'+
+      '<div id="rnSaldo" class="passos-config">Selecione o empréstimo para calcular o saldo devedor real.</div>'+
+      '<div class="linha-form tres">'+
+        '<div class="campo"><label>Principal renegociado *</label><input id="rnValor" class="m-moeda" type="text"></div>'+
+        '<div class="campo"><label>Nova modalidade</label><select id="rnTaxa"><option value="">manter taxa atual</option>'+
+          juros.map(j=>'<option value="'+esc(j.id)+'">'+esc(j.nome)+' — '+fmtPct(j.percentual)+'</option>').join('')+'</select></div>'+
+        '<div class="campo"><label>Nova taxa (%)</label><input id="rnPercentual" class="m-percent" type="text"></div>'+
+      '</div>'+
+      '<div class="linha-form tres">'+
+        '<div class="campo"><label>Novas parcelas *</label><input id="rnParcelas" type="number" min="1" value="12"></div>'+
+        '<div class="campo"><label>Periodicidade</label><select id="rnPeriodicidade">'+Object.keys(NOMES_PERIODICIDADE).map(k=>'<option value="'+k+'"'+(k==='mensal'?' selected':'')+'>'+NOMES_PERIODICIDADE[k]+'</option>').join('')+'</select></div>'+
+        '<div class="campo"><label>1º vencimento</label><input id="rnPrimeira" type="date" value="'+hojeInput()+'"></div>'+
+      '</div>'+
+      '<div class="campo"><label>Justificativa *</label><textarea id="rnJust"></textarea></div>',
+      { largura:'largo', icone:'refresh-ccw', rodape:'<button type="button" class="btn btn-suave" id="rnCancelar">Cancelar</button>'+
+        '<button type="button" class="btn btn-primario" id="rnSalvar"><i data-lucide="send"></i> Registrar proposta</button>' });
+    document.getElementById('rnCancelar').onclick = fecharModal;
+    document.getElementById('rnEmp').addEventListener('change', async ()=>{
+      const id = document.getElementById('rnEmp').value;
+      if(!id) return;
+      const d = await api('obterEmprestimo', { emprestimo_id: id });
+      document.getElementById('rnSaldo').innerHTML = 'Saldo devedor atual: <b>'+fmtBRL(d.saldo_devedor)+'</b> em '+d.parcelas.length+' parcela(s) aberta(s).';
+      document.getElementById('rnValor').value = fmtBRL(d.saldo_devedor);
+      document.getElementById('rnPercentual').value = d.emprestimo.percentual;
+    });
+    document.getElementById('rnSalvar').onclick = async ()=>{
+      try{
+        const r = await api('criarRenegociacao', { emprestimo_id: document.getElementById('rnEmp').value,
+          proposta: { valor_principal: parseValor(document.getElementById('rnValor').value),
+            nova_taxa_id: document.getElementById('rnTaxa').value,
+            nova_taxa_percentual: parseFloat(String(document.getElementById('rnPercentual').value||'0').replace(',','.')) || undefined,
+            novas_parcelas: parseInt(document.getElementById('rnParcelas').value, 10),
+            nova_periodicidade: document.getElementById('rnPeriodicidade').value,
+            nova_primeira_vencimento: document.getElementById('rnPrimeira').value },
+          justificativa: document.getElementById('rnJust').value.trim() });
+        toast(r.mensagem, 'sucesso'); fecharModal(); renderView('renegociacoes', true);
+      }catch(e){ toast(e.message, 'erro'); }
+    };
+  };
+  const d = await api('listarRenegociacoes');
+  document.getElementById('renTabela').innerHTML =
+    tabelaHTML([
+      { t:'ID', k:'id' }, { t:'Cliente', k:'cliente_nome' }, { t:'Contrato original', k:'emprestimo_id' },
+      { t:'Saldo renegociado', k:'saldo_devedor', m:'moeda', num:true },
+      { t:'Condições', f:r=>r.novas_parcelas+'× '+fmtPct(r.nova_taxa_percentual)+' '+esc(NOMES_PERIODICIDADE[r.nova_periodicidade]||r.nova_periodicidade) },
+      { t:'Situação', k:'status', f:r=>badge(r.status, MAPA_STATUS_RENEG) },
+      { t:'Data', k:'criado_em', m:'data' }
+    ], d.lista, { contagem:true, acoes:(r)=>{
+      const acoes = botaoAcao('eye','Abrir contrato original','texto-verde','abrirEmprestimo(\''+r.emprestimo_id+'\')');
+      if(r.status === 'proposta') return acoes + botaoAcao('check','Aprovar renegociação','texto-verde','aprovarRenegociacaoUI(\''+r.id+'\')');
+      if(r.novo_emprestimo_id) return acoes + botaoAcao('landmark','Ver novo contrato','texto-dourado','abrirEmprestimo(\''+r.novo_emprestimo_id+'\')');
+      return acoes;
+    }});
+  atualizarIcones();
+}
+async function aprovarRenegociacaoUI(id){
+  const ok = await confirmar('Aprovar a renegociação '+id+'? As parcelas abertas do contrato original serão marcadas como renegociadas e um novo contrato com novo cronograma será criado.', { rotuloOk:'Aprovar e gerar' });
+  if(!ok) return;
+  try{
+    const r = await api('aprovarRenegociacao', { renegociacao_id: id });
+    toast(r.mensagem, 'sucesso');
+    renderView('renegociacoes', true);
+  }catch(e){ toast(e.message, 'erro'); }
+}
+</script>
+
+<script>
+/* ==========================================================================
+   VISTA: RELATÓRIOS
+   ========================================================================== */
+const TIPOS_RELATORIO = [
+  ['emprestimos_periodo','Empréstimos por período'], ['emprestimos_cliente','Empréstimos por cliente'],
+  ['emprestimos_aprovados','Empréstimos aprovados'], ['emprestimos_recusados','Empréstimos recusados'],
+  ['valores_emprestados','Valores emprestados'], ['valores_recebidos','Valores recebidos'],
+  ['juros_recebidos','Juros recebidos'], ['parcelas_pagas','Parcelas pagas'],
+  ['parcelas_atrasadas','Parcelas atrasadas'], ['inadimplencia','Inadimplência'],
+  ['clientes_inadimplentes','Clientes inadimplentes'], ['carteira_ativa','Carteira ativa'],
+  ['quitados','Contratos quitados'], ['fluxo_caixa','Fluxo de caixa'], ['renegociacoes','Renegociações']
+];
+async function renderRelatorios(el){
+  const clientes = await clientesParaSelecao();
+  el.innerHTML =
+    '<div class="barra-ferramentas">'+
+      '<div class="campo" style="max-width:280px"><label>Relatório</label><select id="rlTipo">'+
+        TIPOS_RELATORIO.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('')+'</select></div>'+
+      '<div class="campo"><label>Data inicial</label><input type="date" id="rlDe"></div>'+
+      '<div class="campo"><label>Data final</label><input type="date" id="rlAte"></div>'+
+      '<div class="campo"><label>Cliente</label><select id="rlCliente"><option value="">Todos</option>'+
+        clientes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.nome)+'</option>').join('')+'</select></div>'+
+      '<div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-primario" id="rlGerar"><i data-lucide="file-search"></i> Gerar</button></div>'+
+    '</div>'+
+    '<div id="rlConteudo"></div>';
+  const gerar = async ()=>{
+    const btn = document.getElementById('rlGerar');
+    btn.classList.add('botao-espere');
+    carregando(true, 'Gerando relatório…');
+    try{
+      const d = await api('relatorio', { tipo: document.getElementById('rlTipo').value,
+        filtros: { de: document.getElementById('rlDe').value, ate: document.getElementById('rlAte').value,
+          cliente_id: document.getElementById('rlCliente').value } });
+      const titulo = TIPOS_RELATORIO.find(t=>t[0]===d.tipo)[1];
+      const chavesMoeda = ['saldo','juros','emprestado','recebido','entrada','saida','atraso'];
+      const tiposComTotalMoeda = ['emprestimos_periodo','valores_emprestados','valores_recebidos','parcelas_pagas','juros_recebidos'];
+      const resumo = d.resumo && Object.keys(d.resumo).length ?
+        '<div class="grade-cards" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">'+
+        Object.keys(d.resumo).map(k=>{
+          const v = d.resumo[k];
+          const ehMoeda = chavesMoeda.some(c=>k.indexOf(c)>=0) || (k==='total' && tiposComTotalMoeda.includes(d.tipo));
+          const valor = ehMoeda ? fmtBRL(v) : (typeof v === 'number' ? fmtNum(v) : esc(v));
+          return cardHTML(k.replace(/_/g,' '), valor, 'file-text', '', '');
+        }).join('')+'</div>' : '';
+      document.getElementById('rlConteudo').innerHTML =
+        '<div class="titulo-secao"><h3><i data-lucide="file-bar-chart"></i>'+esc(titulo)+'</h3>'+
+          '<div class="grupo-botoes">'+
+            '<button class="btn btn-suave" id="rlCSV"><i data-lucide="file-down"></i> CSV</button>'+
+            '<button class="btn btn-suave" id="rlXLSX"><i data-lucide="table"></i> Excel</button>'+
+            '<button class="btn btn-suave" id="rlPDF"><i data-lucide="printer"></i> PDF</button>'+
+          '</div></div>'+ resumo +
+        '<div class="mt-1">'+tabelaHTML(d.colunas, d.linhas, { contagem:true })+'</div>';
+      atualizarIcones();
+      document.getElementById('rlCSV').onclick = ()=>exportarCSV('relatorio-'+d.tipo, d.colunas, d.linhas);
+      document.getElementById('rlXLSX').onclick = ()=>exportarXLSX('relatorio-'+d.tipo, d.colunas, d.linhas);
+      document.getElementById('rlPDF').onclick = ()=>exportarPDF(titulo, d.colunas, d.linhas, d.resumo);
+    }catch(e){ toast(e.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); carregando(false); }
+  };
+  document.getElementById('rlGerar').onclick = gerar;
+  await gerar();
+}
+
+/* ==========================================================================
+   VISTA: AUDITORIA
+   ========================================================================== */
+async function renderAuditoria(el){
+  el.innerHTML =
+    '<div class="barra-ferramentas">'+
+      '<div class="campo"><label>Usuário</label><input id="auUsuario" type="text" placeholder="login"></div>'+
+      '<div class="campo"><label>Operação</label><input id="auOperacao" type="text" placeholder="ex.: PAGAMENTO"></div>'+
+      '<div class="campo"><label>Módulo</label><input id="auModulo" type="text" placeholder="ex.: PARCELAS"></div>'+
+      '<div class="campo"><label>De</label><input type="date" id="auDe"></div>'+
+      '<div class="campo"><label>até</label><input type="date" id="auAte"></div>'+
+      '<div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-primario" id="auBuscar"><i data-lucide="search"></i> Filtrar</button></div>'+
+    '</div>'+
+    '<div id="auTabela"></div>';
+  const buscar = async ()=>{
+    const d = await api('listarAuditoria', { filtros: {
+      usuario: document.getElementById('auUsuario').value.trim(),
+      operacao: document.getElementById('auOperacao').value.trim().toUpperCase(),
+      modulo: document.getElementById('auModulo').value.trim().toUpperCase(),
+      de: document.getElementById('auDe').value, ate: document.getElementById('auAte').value } });
+    document.getElementById('auTabela').innerHTML =
+      tabelaHTML([
+        { t:'ID', k:'id' }, { t:'Quando', f:r=>fmtData(r.data)+' '+fmtDataHora(r.data+' '+r.hora).slice(-5) },
+        { t:'Usuário', k:'usuario_login' }, { t:'Operação', k:'operacao', f:r=>'<b>'+esc(r.operacao)+'</b>' },
+        { t:'Módulo', k:'modulo' }, { t:'Registro', k:'registro_id' },
+        { t:'Resultado', k:'resultado', f:r=>r.resultado==='sucesso'?badge('s',{s:['b-verde','Sucesso']}):badge('f',{f:['b-vermelho',r.resultado]}) },
+        { t:'Justificativa', k:'justificativa' },
+        { t:'Dados', f:r=>(r.dados_antes||r.dados_depois)?'<details class="dados-audit"><summary>antes/depois</summary>'+(r.dados_antes?'<div><b>Antes:</b><pre>'+esc(r.dados_antes)+'</pre></div>':'')+(r.dados_depois?'<div><b>Depois:</b><pre>'+esc(r.dados_depois)+'</pre></div>':'')+'</details>':'—' }
+      ], d.lista, { contagem:true, vazia:'Nenhum evento de auditoria encontrado.' });
+    atualizarIcones();
+  };
+  document.getElementById('auBuscar').onclick = buscar;
+  await buscar();
+}
+
+/* ==========================================================================
+   VISTA: CONFIGURAÇÕES
+   ========================================================================== */
+async function renderConfiguracoes(el){
+  const d = await api('obterConfiguracoes');
+  const montarGrupo = (titulo, icone, itens, aba)=>
+    '<div class="painel mb-2"><h4><i data-lucide="'+icone+'"></i>'+titulo+'</h4>'+
+      itens.map(c=>'<div class="campo" style="margin-bottom:10px"><label>'+esc(c.chave)+
+        (c.sensivel ? ' <span class="badge b-dourado">sensível</span>' : '')+'</label>'+
+        '<input data-aba="'+aba+'" data-chave="'+esc(c.chave)+'" data-sensivel="'+(c.sensivel?'1':'')+'" type="text" '+
+        'value="'+esc(c.tem_valor && !c.sensivel ? c.valor : '')+'" '+(c.sensivel?'placeholder="'+(c.tem_valor?'•••••••• (deixe vazio para manter)':'valor não definido')+'"':'')+'>>'+
+        (c.descricao?'<div class="mensagem-campo" style="color:var(--texto2)">'+esc(c.descricao)+'</div>':'')+'</div>').join('')+
+    '</div>';
+  el.innerHTML =
+    '<div class="grade-graficos" style="grid-template-columns:1fr 1fr">'+
+      montarGrupo('Configurações gerais', 'settings', d.configuracoes, 'geral')+
+      montarGrupo('Configurações financeiras', 'percent', d.financeiro, 'financeiro')+
+    '</div>'+
+    '<div class="passos-config">Campos <b>sensíveis</b> (tokens/segredos) são gravados apenas na planilha e nunca retornam ao navegador. Para alterar, digite o novo valor; deixe vazio para manter o atual.</div>'+
+    '<button class="btn btn-primario mt-1" id="cfgSalvarTudo"><i data-lucide="save"></i> Salvar configurações</button>'+
+    '<div class="mt-2 painel"><h4><i data-lucide="info"></i>Sobre o sistema</h4><p class="texto-cinza" style="font-size:.88rem">EO Finance Pro v1.0.0 — frontend estático + API Google Apps Script com Google Sheets como banco de dados. Toda operação sensível é validada no servidor e registrada na auditoria.</p></div>';
+  atualizarIcones();
+  document.getElementById('cfgSalvarTudo').onclick = async ()=>{
+    const itens = [];
+    el.querySelectorAll('input[data-chave]').forEach(inp=>{
+      const sensivel = inp.dataset.sensivel === '1';
+      const valor = inp.value.trim();
+      if(sensivel && !valor) return;
+      itens.push({ chave: inp.dataset.chave, valor, aba: inp.dataset.aba });
+    });
+    try{
+      const r = await api('salvarConfiguracoes', { configuracoes: itens });
+      toast(r.mensagem, 'sucesso');
+      renderView('configuracoes', true);
+    }catch(e){ toast(e.message, 'erro'); }
+  };
+}
+
+/* ==========================================================================
+   VISTA: BACKUPS
+   ========================================================================== */
+async function renderBackups(el){
+  el.innerHTML =
+    '<div class="barra-ferramentas"><p class="texto-cinza" style="font-size:.86rem;margin:0">O backup copia integralmente a planilha para a pasta "EO Finance Pro - Backups" no Drive do proprietário.</p>'+
+      '<div class="espaco-flex"></div><div class="campo sem-crescer"><label>&nbsp;</label><button class="btn btn-primario" id="bkNovo"><i data-lucide="database-backup"></i> Criar backup agora</button></div></div>'+
+    '<div id="bkTabela"></div>';
+  const listar = async ()=>{
+    const d = await api('listarBackups');
+    document.getElementById('bkTabela').innerHTML =
+      tabelaHTML([
+        { t:'ID', k:'id' }, { t:'Data', k:'data', m:'datahora' }, { t:'Tipo', k:'tipo' },
+        { t:'Situação', k:'status', f:r=>badge(r.status,{concluido:['b-verde','Concluído']}) },
+        { t:'Arquivo no Drive', f:r=>r.disponivel ? '<a href="'+esc(r.drive_url)+'" target="_blank" rel="noopener"><i data-lucide="external-link"></i> Abrir</a>' : '<span class="texto-vermelho">Indisponível</span>' },
+        { t:'Por', k:'criado_por' }
+      ], d.lista, { contagem:true, vazia:'Nenhum backup registrado.' });
+    atualizarIcones();
+  };
+  document.getElementById('bkNovo').onclick = async ()=>{
+    const ok = await confirmar('Criar uma cópia de segurança completa da planilha agora?', { rotuloOk:'Criar backup' });
+    if(!ok) return;
+    carregando(true, 'Copiando planilha para o Drive…');
+    try{
+      const r = await api('criarBackup');
+      toast(r.mensagem, 'sucesso');
+      await listar();
+    }catch(e){ toast(e.message, 'erro'); }
+    finally{ carregando(false); }
+  };
+  await listar();
+}
+
+/* ==========================================================================
+   VISTA: NOTIFICAÇÕES (admin e usuário)
+   ========================================================================== */
+async function renderNotificacoes(el){
+  const d = await api('listarNotificacoes');
+  el.innerHTML = '<div class="painel"><h4><i data-lucide="bell"></i>Notificações ('+d.lista.filter(n=>!n.lida).length+' não lidas)</h4><div id="ntLista"></div></div>';
+  document.getElementById('ntLista').innerHTML = d.lista.length ? d.lista.map(n=>
+    '<div class="linha-notificacao'+(n.lida?'':' nova')+'">'+
+      '<i data-lucide="'+(n.lida?'bell-off':'bell-ring')+'"></i>'+
+      '<div style="flex:1"><div><b>'+esc(n.titulo)+'</b></div>'+
+      '<div class="texto-cinza" style="font-size:.88rem">'+esc(n.mensagem)+'</div>'+
+      '<div class="quando">'+fmtDataHora(n.criado_em)+'</div></div>'+
+      (n.lida ? '' : '<button class="btn btn-suave" onclick="marcarLida(\''+n.id+'\')">Marcar lida</button>')+
+    '</div>').join('') : '<div class="vazia-tabela">Nenhuma notificação.</div>';
+  atualizarIcones();
+}
+async function marcarLida(id){
+  try{
+    await api('marcarNotificacaoLida', { notificacao_id: id });
+    atualizarContadorNotificacoes();
+    renderView('notificacoes', true);
+  }catch(e){ toast(e.message, 'erro'); }
+}
+</script>
+
+<script>
+/* ==========================================================================
+   VISTAS DO USUÁRIO (CLIENTE)
+   ========================================================================== */
+async function renderDashboardUsuario(el){
+  const d = await api('dashboardUsuario');
+  const c = d.cards;
+  el.innerHTML =
+    '<div class="painel mb-2"><h4><i data-lucide="user-round"></i>Olá, '+esc(d.cliente.nome)+' — sua situação cadastral: '+badge(d.cliente.situacao, MAPA_STATUS_CLIENTE)+'</h4></div>'+
+    '<div class="grade-cards">'+
+      cardHTML('Total contratado', fmtBRL(c.total_contratado), 'banknote', 'borda-dourada', 'moeda')+
+      cardHTML('Total pago', fmtBRL(c.total_pago), 'wallet', 'borda-verde', 'moeda')+
+      cardHTML('Saldo devedor', fmtBRL(c.saldo_devedor), 'scale', c.saldo_devedor ? 'borda-vermelha' : 'borda-verde', 'moeda')+
+      cardHTML('Parcelas pagas', fmtNum(c.parcelas_pagas), 'check-circle', 'borda-verde')+
+      cardHTML('Parcelas pendentes', fmtNum(c.parcelas_pendentes), 'calendar-clock', '')+
+      cardHTML('Parcelas atrasadas', fmtNum(c.parcelas_atrasadas), 'calendar-x', c.parcelas_atrasadas ? 'borda-vermelha' : '')+
+      cardHTML('Próximo vencimento', c.proximo_vencimento ? fmtData(c.proximo_vencimento) : '—', 'calendar-days', 'borda-dourada')+
+      cardHTML('Valor da próxima', fmtBRL(c.proximo_valor), 'coins', 'borda-dourada', 'moeda')+
+    '</div>'+
+    '<div class="grade-graficos">'+
+      '<div class="painel"><h4><i data-lucide="chart-line"></i>Evolução dos pagamentos (6 meses)</h4>'+
+        '<div class="caixa-grafico"><canvas id="guPag"></canvas></div></div>'+
+      '<div class="painel"><h4><i data-lucide="calendar-days"></i>Meu parcelamento</h4><div id="guParcelas"></div></div>'+
+    '</div>';
+  atualizarIcones();
+  novaGrafico('guPag', { type:'line', data:{ labels:d.graficos.rotulos, datasets:[{ label:'Pago acumulado (R$)',
+    data:d.graficos.pagamentos_acumulados, borderColor:CORES.verde, backgroundColor:'rgba(45,152,113,.15)', fill:true, tension:.35 }] },
+    options:{ plugins:{ legend:{ labels:{ color:temaGrafico() } } }, scales:{ x:{ ticks:{ color:temaGrafico() } }, y:{ ticks:{ color:temaGrafico() } } } } });
+  document.getElementById('guParcelas').innerHTML =
+    tabelaHTML([
+      { t:'', f:r=>'<span class="indicador-parcela '+(INDICADOR_PARCELA[r.status]||'ind-avencer')+'"></span>' },
+      { t:'Nº', k:'numero' }, { t:'Vencimento', k:'data_vencimento', m:'data' },
+      { t:'Valor', k:'valor_total', m:'moeda', num:true },
+      { t:'Pago', k:'valor_recebido', m:'moeda', num:true },
+      { t:'Pagamento', k:'data_pagamento', m:'data' },
+      { t:'Situação', k:'status', f:r=>badge(r.status, MAPA_STATUS_PARCELA) }
+    ], d.parcelas, { vazia:'Nenhuma parcela — seus empréstimos aprovados aparecem aqui após a liberação.' });
+  atualizarIcones();
+}
+
+async function renderSolicitar(el){
+  el.innerHTML =
+    '<div class="grade-graficos" style="grid-template-columns:minmax(320px,1fr) 1.3fr">'+
+      '<div class="painel"><h4><i data-lucide="hand-coins"></i>Solicitar empréstimo</h4>'+
+        '<div class="linha-form tres">'+
+          '<div class="campo"><label>Valor desejado *</label><input id="soValor" class="m-moeda" type="text" placeholder="R$ 5.000,00"></div>'+
+          '<div class="campo"><label>Parcelas *</label><input id="soParcelas" type="number" min="1" max="120" value="12"></div>'+
+          '<div class="campo"><label>Periodicidade</label><select id="soPeriodicidade">'+Object.keys(NOMES_PERIODICIDADE).map(k=>'<option value="'+k+'"'+(k==='mensal'?' selected':'')+'>'+NOMES_PERIODICIDADE[k]+'</option>').join('')+'</select></div>'+
+        '</div>'+
+        '<div class="campo"><label>Finalidade</label><input id="soFinalidade" type="text" placeholder="Ex.: capital de giro, reforma…"></div>'+
+        '<div class="campo"><label>Observações</label><textarea id="soObs"></textarea></div>'+
+        '<div id="soEstimativa" class="passos-config oculto"></div>'+
+        '<div class="campo"><label style="display:flex;gap:8px;align-items:flex-start"><input id="soAceite" type="checkbox" style="width:auto;margin-top:3px">'+
+          '<span style="font-weight:500;text-transform:none;letter-spacing:0;font-size:.85rem">Declaro que as informações são verdadeiras e aceito os termos da solicitação (sujeita a análise e aprovação do administrador).</span></label></div>'+
+        '<button class="btn btn-primario btn-bloco" id="soEnviar"><i data-lucide="send"></i> Enviar solicitação</button>'+
+      '</div>'+
+      '<div class="painel"><h4><i data-lucide="inbox"></i>Minhas solicitações</h4><div id="soLista"></div></div>'+
+    '</div>';
+  const estimar = async ()=>{
+    const valor = parseValor(document.getElementById('soValor').value);
+    const parcelas = parseInt(document.getElementById('soParcelas').value, 10) || 0;
+    const caixa = document.getElementById('soEstimativa');
+    if(!valor || !parcelas){ caixa.classList.add('oculto'); return; }
+    try{
+      const r = await api('simularEstimativa', { valor, parcelas, periodicidade: document.getElementById('soPeriodicidade').value });
+      if(r.disponivel){
+        caixa.classList.remove('oculto');
+        caixa.innerHTML = '<b>Estimativa</b> — modalidade '+esc(r.taxa.nome)+': '+r.parcelas.length+'× de <b>'+fmtBRL(r.valor_primeira)+'</b>'+
+          (r.metodo==='sac'?' (primeira, decrescente)':'')+' · total '+fmtBRL(r.total_geral)+' · CET anual '+fmtPct(r.cet_anual)+
+          '.<br><span style="font-size:.78rem">Valor estimado — as condições finais são definidas na aprovação.</span>';
+      } else {
+        caixa.classList.remove('oculto');
+        caixa.innerHTML = r.mensagem;
+      }
+    }catch(e){ caixa.classList.add('oculto'); }
+  };
+  ['soValor','soParcelas','soPeriodicidade'].forEach(id=>document.getElementById(id).addEventListener('input', estimar));
+  document.getElementById('soPeriodicidade').addEventListener('change', estimar);
+  document.getElementById('soEnviar').onclick = async ()=>{
+    const btn = document.getElementById('soEnviar');
+    const valor = parseValor(document.getElementById('soValor').value);
+    const parcelas = parseInt(document.getElementById('soParcelas').value, 10) || 0;
+    if(!valor){ toast('Informe o valor desejado.', 'aviso'); return; }
+    if(!parcelas){ toast('Informe a quantidade de parcelas.', 'aviso'); return; }
+    if(!document.getElementById('soAceite').checked){ toast('É necessário aceitar os termos para enviar.', 'aviso'); return; }
+    btn.classList.add('botao-espere');
+    try{
+      const r = await api('criarSolicitacao', {
+        valor_desejado: valor, qtd_parcelas: parcelas,
+        periodicidade: document.getElementById('soPeriodicidade').value,
+        finalidade: document.getElementById('soFinalidade').value.trim(),
+        observacoes: document.getElementById('soObs').value.trim(),
+        aceite_termos: true, agente: navigator.userAgent
+      });
+      toast(r.mensagem, 'sucesso');
+      document.getElementById('soValor').value = '';
+      document.getElementById('soAceite').checked = false;
+      carregarLista();
+    }catch(e){ toast(e.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); }
+  };
+  const carregarLista = async ()=>{
+    const d2 = await api('minhasSolicitacoes');
+    document.getElementById('soLista').innerHTML =
+      tabelaHTML([
+        { t:'ID', k:'id' }, { t:'Data', k:'criado_em', m:'datahora' },
+        { t:'Valor', k:'valor_desejado', m:'moeda', num:true },
+        { t:'Condição', f:r=>r.qtd_parcelas+'× '+esc(NOMES_PERIODICIDADE[r.periodicidade]||r.periodicidade) },
+        { t:'Finalidade', k:'finalidade' }, { t:'Situação', k:'status', f:r=>badge(r.status, MAPA_STATUS_SOLICITACAO) },
+        { t:'Retorno', k:'justificativa' }
+      ], d2.lista, { vazia:'Você ainda não enviou solicitações.' });
+    atualizarIcones();
+  };
+  await carregarLista();
+}
+
+async function renderMeusEmprestimos(el){
+  const d = await api('listarMeusEmprestimos');
+  el.innerHTML = '<div id="meTabela"></div>';
+  document.getElementById('meTabela').innerHTML =
+    tabelaHTML([
+      { t:'Contrato', k:'id' }, { t:'Data', k:'data_solicitacao', m:'data' },
+      { t:'Valor aprovado', k:'valor_aprovado', m:'moeda', num:true },
+      { t:'Taxa', f:r=>fmtPct(r.percentual)+' '+esc(NOMES_PERIODICIDADE[r.periodicidade]||r.periodicidade) },
+      { t:'Parcelas', f:r=>r.qtd_parcelas+'× '+fmtBRL(r.valor_parcela) },
+      { t:'Total contratado', k:'total_contratado', m:'moeda', num:true },
+      { t:'Situação', k:'status', f:r=>badge(r.status, MAPA_STATUS_EMPRESTIMO) }
+    ], d.lista, { contagem:true, acoes:(r)=>botaoAcao('eye','Detalhes','texto-verde','abrirEmprestimo(\''+r.id+'\')') });
+  atualizarIcones();
+}
+
+async function renderMinhasParcelas(el){
+  const [parcelas, pags] = await Promise.all([api('minhasParcelas'), api('meusPagamentos')]);
+  const reciboPorParcela = {};
+  pags.lista.forEach(p=>{ if(!p.estornado) reciboPorParcela[p.parcela_id] = p.id; });
+  el.innerHTML = '<div id="mpTabela"></div>';
+  document.getElementById('mpTabela').innerHTML =
+    tabelaHTML([
+      { t:'', f:r=>'<span class="indicador-parcela '+(INDICADOR_PARCELA[r.status]||'ind-avencer')+'"></span>' },
+      { t:'Parcela', k:'id' }, { t:'Contrato', k:'emprestimo_id' }, { t:'Nº', k:'numero' },
+      { t:'Vencimento', k:'data_vencimento', m:'data' }, { t:'Valor', k:'valor_total', m:'moeda', num:true },
+      { t:'Encargos', k:'encargos_atraso', m:'moeda', num:true }, { t:'Pago', k:'valor_recebido', m:'moeda', num:true },
+      { t:'Saldo', k:'saldo_restante', m:'moeda', num:true },
+      { t:'Situação', k:'status', f:r=>badge(r.status, MAPA_STATUS_PARCELA) }
+    ], parcelas.lista, { contagem:true, acoes:(r)=>
+      (r.status === 'paga' && reciboPorParcela[r.id] ? botaoAcao('file-down','Baixar recibo','texto-verde','emitirRecibo(\''+reciboPorParcela[r.id]+'\')') : '') });
+  atualizarIcones();
+}
+
+async function renderMeusPagamentos(el){
+  const d = await api('meusPagamentos');
+  el.innerHTML = '<div id="mpgTabela"></div>';
+  document.getElementById('mpgTabela').innerHTML =
+    tabelaHTML([
+      { t:'ID', k:'id' }, { t:'Data', k:'data_pagamento', m:'data' },
+      { t:'Contrato', k:'emprestimo_id' }, { t:'Parcela', k:'parcela_id' },
+      { t:'Valor', k:'valor', m:'moeda', num:true },
+      { t:'Forma', k:'forma', f:r=>esc(fmtForma(r.forma)) },
+      { t:'Situação', f:r=>r.estornado?badge('e',{e:['b-vermelho','Estornado']}):badge('v',['b-verde','Válido']) }
+    ], d.lista, { contagem:true, acoes:(r)=>(!r.estornado ? botaoAcao('file-down','Recibo','texto-verde','emitirRecibo(\''+r.id+'\')') : '') });
+  atualizarIcones();
+}
+
+async function renderMeusDocumentos(el){
+  const [contratos, anexos] = await Promise.all([api('listarMeusContratos'), api('listarAnexos', { entidade:'', entidade_id:'' })]);
+  el.innerHTML =
+    '<div class="subtitulo-bloco"><i data-lucide="file-text"></i>Meus contratos</div><div id="mdContratos"></div>'+
+    '<div class="subtitulo-bloco"><i data-lucide="paperclip"></i>Comprovantes anexados</div><div id="mdAnexos"></div>';
+  document.getElementById('mdContratos').innerHTML =
+    tabelaHTML([
+      { t:'Número', k:'numero' }, { t:'Tipo', k:'tipo', f:r=>badge(r.tipo,{contrato:['b-azul','Contrato'], renegociacao:['b-dourado','Renegociação']}) },
+      { t:'Contrato ref.', k:'emprestimo_id' }, { t:'Gerado em', k:'data_geracao', m:'datahora' }
+    ], contratos.lista, { vazia:'Nenhum contrato disponível ainda — é gerado quando o empréstimo é formalizado.', acoes:(r)=>
+      '<a class="btn-icone texto-verde" href="'+esc(r.download_url)+'" target="_blank" rel="noopener" title="Baixar PDF"><i data-lucide="download"></i></a>' });
+  document.getElementById('mdAnexos').innerHTML =
+    tabelaHTML([
+      { t:'Arquivo', k:'nome_arquivo' }, { t:'Entidade', f:r=>esc(r.entidade)+' '+esc(r.entidade_id) },
+      { t:'Enviado em', k:'criado_em', m:'datahora' }
+    ], anexos.lista, { vazia:'Nenhum comprovante anexado.', acoes:(r)=>
+      '<a class="btn-icone texto-verde" href="'+esc(r.drive_url)+'" target="_blank" rel="noopener" title="Abrir"><i data-lucide="download"></i></a>' });
+  atualizarIcones();
+}
+
+async function renderMeusDados(el){
+  const d = await api('obterMeusDados');
+  const c = d.cliente;
+  const camp = (campo, rotulo, tipo, extra)=>{
+    return '<div class="campo"><label>'+rotulo+'</label><input id="md_'+campo+'" type="'+(tipo||'text')+'" value="'+esc(c[campo]||'')+'" '+(extra||'')+'></div>';
+  };
+  el.innerHTML =
+    '<div class="grade-graficos" style="grid-template-columns:1fr 1fr">'+
+      '<div class="painel"><h4><i data-lucide="user"></i>Meus dados</h4>'+
+        '<div class="grade-info mb-2">'+
+          '<div class="item"><small>Nome (fixo)</small><span>'+esc(c.nome)+'</span></div>'+
+          '<div class="item"><small>CPF (fixo)</small><span>'+esc(c.cpf)+'</span></div>'+
+          '<div class="item"><small>Situação</small><span>'+badge(c.situacao, MAPA_STATUS_CLIENTE)+'</span></div>'+
+          '<div class="item"><small>Renda declarada</small><span>'+fmtBRL(c.renda_mensal)+'</span></div>'+
+        '</div>'+
+        '<p class="texto-cinza" style="font-size:.82rem;margin-bottom:10px">Nome, CPF, renda e situação são gerenciados pelo administrador. Os campos abaixo você pode manter atualizados:</p>'+
+        '<div class="linha-form">'+
+          camp('telefone','Telefone','','class="m-fone"')+
+          camp('whatsapp','WhatsApp','','class="m-fone"')+
+        '</div>'+
+        '<div class="linha-form">'+
+          camp('email','E-mail','email')+
+          '<div class="campo"><label>CEP</label><input id="md_cep" class="m-cep" type="text" value="'+esc(c.cep||'')+'"></div>'+
+        '</div>'+
+        '<div class="linha-form tres">'+
+          camp('endereco','Endereço')+
+          camp('numero','Número')+
+          camp('complemento','Complemento')+
+        '</div>'+
+        '<div class="linha-form tres">'+
+          camp('bairro','Bairro')+
+          camp('cidade','Cidade')+
+          '<div class="campo"><label>Estado (UF)</label><input id="md_estado" maxlength="2" value="'+esc(c.estado||'')+'"></div>'+
+        '</div>'+
+        '<div class="linha-form tres">'+
+          camp('profissao','Profissão')+
+          camp('empresa','Empresa')+
+        '</div>'+
+        '<button class="btn btn-primario" id="mdSalvar"><i data-lucide="save"></i> Salvar alterações</button>'+
+      '</div>'+
+      '<div class="painel"><h4><i data-lucide="shield-check"></i>Segurança</h4>'+
+        '<p class="texto-cinza" style="font-size:.9rem">Sua senha nunca fica visível ao sistema. Recomendamos trocá-la periodicamente.</p>'+
+        '<button class="btn btn-dourado" id="mdTrocar"><i data-lucide="key-round"></i> Alterar senha</button>'+
+      '</div>'+
+    '</div>';
+  atualizarIcones();
+  aplicarMascaras(el);
+  ligarBuscaCep(document.getElementById('md_cep'), (campo)=>document.getElementById('md_'+campo));
+  document.getElementById('mdTrocar').onclick = ()=>modalAlterarSenha(false);
+  document.getElementById('mdSalvar').onclick = async (e)=>{
+    const btn = e.currentTarget;
+    btn.classList.add('botao-espere');
+    try{
+      const g = (c2)=>document.getElementById('md_'+c2).value.trim();
+      const r = await api('atualizarMeusDados', { dados: {
+        telefone: g('telefone'), whatsapp: g('whatsapp'), email: g('email'), cep: g('cep'),
+        endereco: g('endereco'), numero: g('numero'), complemento: g('complemento'),
+        bairro: g('bairro'), cidade: g('cidade'), estado: g('estado'),
+        profissao: g('profissao'), empresa: g('empresa') } });
+      toast(r.mensagem, 'sucesso');
+    }catch(e2){ toast(e2.message, 'erro'); }
+    finally{ btn.classList.remove('botao-espere'); }
+  };
+}
+
+/* ==========================================================================
+   REGISTRO DE VISTAS (roteamento)
+   ========================================================================== */
+const SO_ADMIN = ['ADMINISTRADOR'];
+const SO_USUARIO = ['USUARIO'];
+definirViewDashboard();
+definirView('clientes',   { titulo:'Clientes',  perfis:SO_ADMIN, render:renderClientes });
+definirView('usuarios',   { titulo:'Usuários',  perfis:SO_ADMIN, render:renderUsuarios });
+definirView('juros',      { titulo:'Modalidades de juros', perfis:SO_ADMIN, render:renderJuros });
+definirView('simulador',  { titulo:'Simulador', perfis:SO_ADMIN, render:renderSimulador });
+definirView('solicitacoes',{ titulo:'Solicitações', perfis:SO_ADMIN, render:renderSolicitacoes });
+definirView('emprestimos',{ titulo:'Empréstimos', perfis:SO_ADMIN, render:renderEmprestimos });
+definirView('parcelas',   { titulo:'Parcelas',  perfis:SO_ADMIN, render:renderParcelas });
+definirView('pagamentos', { titulo:'Pagamentos', perfis:SO_ADMIN, render:renderPagamentos });
+definirView('cobrancas',  { titulo:'Cobranças', perfis:SO_ADMIN, render:renderCobrancas });
+definirView('contratos',  { titulo:'Contratos', perfis:SO_ADMIN, render:renderContratos });
+definirView('renegociacoes',{ titulo:'Renegociações', perfis:SO_ADMIN, render:renderRenegociacoes });
+definirView('relatorios', { titulo:'Relatórios', perfis:SO_ADMIN, render:renderRelatorios });
+definirView('auditoria',  { titulo:'Auditoria', perfis:SO_ADMIN, render:renderAuditoria });
+definirView('configuracoes',{ titulo:'Configurações', perfis:SO_ADMIN, render:renderConfiguracoes });
+definirView('backups',    { titulo:'Backups', perfis:SO_ADMIN, render:renderBackups });
+definirView('notificacoes',{ titulo:'Notificações', render:renderNotificacoes });
+definirView('solicitar',  { titulo:'Solicitar empréstimo', perfis:SO_USUARIO, render:renderSolicitar });
+definirView('meus-emprestimos',{ titulo:'Meus empréstimos', perfis:SO_USUARIO, render:renderMeusEmprestimos });
+definirView('minhas-parcelas',{ titulo:'Minhas parcelas', perfis:SO_USUARIO, render:renderMinhasParcelas });
+definirView('meus-pagamentos',{ titulo:'Meus pagamentos', perfis:SO_USUARIO, render:renderMeusPagamentos });
+definirView('meus-documentos',{ titulo:'Contratos e recibos', perfis:SO_USUARIO, render:renderMeusDocumentos });
+definirView('meus-dados', { titulo:'Meus dados', perfis:SO_USUARIO, render:renderMeusDados });
+</script>
+</body>
+</html>
